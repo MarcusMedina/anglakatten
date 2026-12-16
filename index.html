@@ -1,0 +1,1596 @@
+<!doctype html><html lang="sv"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Änglakatten</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@500;700&family=Lilita+One&display=swap">
+<style>
+/* Layout: en kolumn. Korten överst, nedräkning och val under, sedan en uppsättning förklaringskort per runda. Korten är fysiska föremål och ser likadana ut i båda teman. */
+:root{
+  --bg:#EEE8F5; --fg:#241A3B; --muted:#64597F; --line:#CDC3DF;
+  --btn:#241A3B; --btn-fg:#F8F3E6; --chip:#F6F2FB; --shadow:rgba(36,26,59,.24);
+  --paper:#FBF7EC; --ink:#231A37; --back:#2B1F55; --gold:#E9B64A;
+  --wood:#8A5A3A; --steel:#C5CDD8; --night:#2B3566; --leaf:#3C8A5E; --ice:#D6E8F4; --rd:#D6453D; --pk:#E98FA4;
+  --art:#6A4C9C; --tint:#E2D9F0;
+  --display:'Lilita One','Trebuchet MS',system-ui,sans-serif;
+  --ui:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#160F29; --fg:#F0EBFA; --muted:#A99FC8; --line:#3A2F66;
+    --btn:#EDBA4C; --btn-fg:#1B1430; --chip:#211842; --shadow:rgba(0,0,0,.5);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#160F29; --fg:#F0EBFA; --muted:#A99FC8; --line:#3A2F66;
+  --btn:#EDBA4C; --btn-fg:#1B1430; --chip:#211842; --shadow:rgba(0,0,0,.5);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);color:var(--fg);font-family:var(--ui);
+  padding-block:18px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.app{max-width:440px;margin:0 auto;display:flex;flex-direction:column;gap:18px;min-width:0}
+.top{display:flex;flex-direction:column;gap:4px}
+h1{font:400 2rem/1 var(--display);margin:0;letter-spacing:.01em}
+.sub{margin:0;color:var(--muted);font-size:.95rem}
+
+/* Kortbord */
+.hand{display:flex;gap:10px;justify-content:center;align-items:flex-start;width:100%}
+.slot{display:flex;flex-direction:column;align-items:center;gap:8px;width:min(100%,280px);min-width:0}
+.hand[data-n="3"] .slot{width:calc((100% - 20px)/3)}
+.pos{font:700 .75rem/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hand[data-n="1"] .pos{display:none}
+.flip{container-type:inline-size;width:100%;aspect-ratio:5/7;position:relative}
+.persp{position:absolute;inset:0;perspective:1100px}
+.inner{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.flip.up .inner{transform:rotateY(180deg)}
+.side{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border:max(2px,1.1cqw) solid var(--ink);border-radius:7cqw;box-shadow:0 max(4px,2.4cqw) 0 var(--shadow);
+}
+.front{transform:rotateY(180deg);background:var(--paper);color:var(--ink);padding:4.5cqw;display:flex;flex-direction:column;gap:3cqw}
+.back{background:var(--back);padding:3cqw}
+.back svg{width:100%;height:100%;display:block}
+.back .ln{fill:none;stroke:var(--gold);stroke-width:1.4}
+.back .fl,.back .st{fill:var(--gold);stroke:none}
+.back .bs{font:700 7px var(--ui);fill:var(--gold);text-anchor:middle;letter-spacing:.3em}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:2cqw}
+.num{font:400 clamp(.7rem,8cqw,1.15rem)/1 var(--display);background:var(--art);color:var(--paper);border:max(1.5px,.8cqw) solid var(--ink);border-radius:99px;min-width:2.1em;padding:.25em .5em;text-align:center}
+.orig{font:700 clamp(.55rem,4.2cqw,.72rem)/1 var(--ui);letter-spacing:.14em;text-transform:uppercase}
+@container (max-width:150px){.orig{display:none}.trow{justify-content:flex-start}}
+.art{flex:1;min-height:0;background:var(--tint);border:max(1.5px,.9cqw) solid var(--ink);border-radius:4cqw;overflow:hidden;padding:2cqw}
+.art svg{width:100%;height:100%;display:block;stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}
+.name{font:400 clamp(.82rem,11.5cqw,2.1rem)/1.05 var(--display);text-align:center;text-wrap:balance;min-height:2.1em;display:grid;place-items:center;overflow-wrap:anywhere}
+
+.art .a{fill:var(--art)}.art .b{fill:color-mix(in srgb,var(--art) 62%,#1F1630)}
+.art .k{fill:var(--ink)}.art .p{fill:var(--paper)}.art .g{fill:var(--gold)}.art .t{fill:var(--steel)}
+.art .n{fill:var(--night)}.art .f{fill:var(--leaf)}.art .i{fill:var(--ice)}.art .w{fill:var(--wood)}
+.art .rd{fill:var(--rd)}.art .pk{fill:var(--pk)}.art .fu{fill:var(--fur)}.art .fv{fill:var(--fur2)}
+.art .z{fill:none}.art .x{stroke:none}
+.art .tx{font:400 10px var(--display);fill:var(--ink);stroke:none;text-anchor:middle}
+
+/* Nedräkning */
+.ritual{display:grid;justify-items:center;gap:12px;text-align:center}
+.think{font:400 1.55rem/1.15 var(--display);margin:0;text-wrap:balance}
+.count{width:104px;height:104px;border-radius:50%;background:var(--btn);color:var(--btn-fg);display:grid;place-items:center;font:400 3.6rem/1 var(--display);box-shadow:0 5px 0 var(--shadow);font-variant-numeric:tabular-nums}
+.count.tick{animation:tick .9s ease-out}
+@keyframes tick{0%{transform:scale(1.18)}100%{transform:scale(1)}}
+.shaking .inner{animation:wob 1.1s ease-in-out infinite}
+@keyframes wob{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(2deg)}}
+
+/* Val och knappar */
+.modes{display:flex;align-items:center;justify-content:center;gap:12px;font-size:.9rem;font-weight:700;color:var(--muted)}
+.seg{display:flex;border:2px solid var(--line);border-radius:999px;overflow:hidden}
+.segb{appearance:none;border:0;background:var(--chip);color:var(--fg);min-width:60px;min-height:44px;font:700 1rem/1 var(--ui);cursor:pointer}
+.segb[aria-pressed="true"]{background:var(--btn);color:var(--btn-fg)}
+.actions{display:flex;flex-direction:column;gap:6px}
+.draw{
+  appearance:none;border:0;background:var(--btn);color:var(--btn-fg);font:400 1.45rem/1 var(--display);letter-spacing:.02em;
+  min-height:60px;border-radius:16px;cursor:pointer;width:100%;box-shadow:0 5px 0 var(--shadow);transition:transform .08s,box-shadow .08s;
+}
+.draw:active{transform:translateY(4px);box-shadow:0 1px 0 var(--shadow)}
+.ghost{appearance:none;background:none;border:0;color:var(--muted);font:700 .9rem/1 var(--ui);min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;align-self:center;padding:0 12px}
+.draw:focus-visible,.ghost:focus-visible,.segb:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.segb:focus-visible{outline-offset:-3px}
+
+/* Förklaringskort */
+.reading{display:flex;flex-direction:column;gap:24px}
+.reading:empty{display:none}
+.rset{display:flex;flex-direction:column;gap:12px;scroll-margin-top:12px}
+.rtitle{margin:0;font:400 1.3rem/1.1 var(--display);display:flex;align-items:center;gap:10px;outline:none}
+.rn{width:30px;height:30px;flex:none;border-radius:50%;background:var(--btn);color:var(--btn-fg);display:grid;place-items:center;font:400 1rem/1 var(--display)}
+.round{background:var(--paper);color:var(--ink);border:3px solid var(--ink);border-radius:16px;padding:12px 14px 14px;box-shadow:0 5px 0 var(--shadow);display:flex;flex-direction:column;gap:6px;animation:rise .5s ease both}
+.round h3{display:flex;align-items:center;gap:8px;margin:0;font:400 1.2rem/1.1 var(--display)}
+.round h3 i{width:14px;height:14px;flex:none;border-radius:4px;background:var(--art);border:2px solid var(--ink)}
+.round h3 small{font:700 .7rem/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;margin-left:auto;color:#5E5476}
+.round p{margin:0;font:500 1rem/1.5 var(--ui)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.toprow .segb{min-width:48px;min-height:38px;font-size:.85rem}
+.modes{flex-direction:column;align-items:stretch;gap:10px}
+.orow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.orow .segb{padding:0 14px;min-width:56px}
+.rev{display:none;font:700 clamp(.5rem,3.6cqw,.65rem)/1 var(--ui);letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--paper);border-radius:99px;padding:.4em .7em}
+.isrev .rev{display:inline-block}
+.isrev .art svg{transform:rotate(180deg)}
+.round h3 em{font:700 .68rem/1 var(--ui);font-style:normal;letter-spacing:.1em;text-transform:uppercase;background:var(--ink);color:var(--paper);border-radius:99px;padding:.35em .6em}
+.shade{position:fixed;inset:0;z-index:30;background:rgba(15,10,30,.78);display:grid;place-items:center;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));overflow:auto}
+.sheet{width:min(100%,420px);background:var(--bg);color:var(--fg);border:3px solid var(--ink);border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.sheet h2{margin:0;font:400 1.3rem/1.1 var(--display)}
+.sheet img{width:100%;height:auto;display:block;border-radius:12px;border:2px solid var(--line);background:var(--paper)}
+.shnote{margin:0;font-size:.85rem;color:var(--muted)}
+.shbtns{display:flex;flex-direction:column;gap:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (prefers-reduced-motion: reduce){
+  .inner{transition:none}.shaking .inner{animation:none}.count.tick{animation:none}.round{animation:none}.draw{transition:none}
+}
+/* Änglakatten: tillägg ovanpå Kattarots kort- och temadesign */
+.art .sg{fill:none;stroke:var(--gold)}
+.orow.col{flex-direction:column;align-items:stretch;gap:8px}
+.seg.full{width:100%}
+.seg.full .segb{flex:1;padding:0 6px;font-size:.9rem;min-width:0}
+.meta{margin:0;font:700 .7rem/1.3 var(--ui);letter-spacing:.08em;text-transform:uppercase;color:#5E5476}
+.deckcnt{text-align:center}
+.tag{font:700 .7rem/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+[hidden]:not([hidden=until-found i]){display:none!important}
+.name.n1{font-size:clamp(.72rem,10cqw,1.9rem)}
+.name.n2{font-size:clamp(.6rem,8.2cqw,1.7rem)}
+</style>
+
+<main class="app" lang="sv">
+  <header class="top">
+    <div class="toprow">
+      <h1 id="ttl">Änglakatten</h1>
+      <div class="seg" id="lang" role="group" aria-label="Språk / Language">
+        <button type="button" class="segb" data-l="sv" aria-pressed="true">SV</button>
+        <button type="button" class="segb" data-l="en" aria-pressed="false">EN</button>
+      </div>
+    </div>
+    <p class="sub" id="sub"></p>
+  </header>
+  <div class="hand" id="hand" data-n="1"></div>
+  <section class="ritual" id="ritual" hidden>
+    <p class="think" id="think">Tänk på din fråga</p>
+    <div class="count" id="count" aria-hidden="true">5</div>
+  </section>
+  <div class="modes" id="modes">
+    <div class="orow"><span id="lN"></span><div class="seg" id="segN" role="group"><button type="button" class="segb" data-n="1" aria-pressed="true">1</button><button type="button" class="segb" data-n="3" aria-pressed="false">3</button></div></div>
+    <div class="orow col" id="rowP" hidden><span id="lP"></span><div class="seg full" id="segP" role="group"><button type="button" class="segb" data-p="0" id="bP0" aria-pressed="true"></button><button type="button" class="segb" data-p="1" id="bP1" aria-pressed="false"></button></div></div>
+    <div class="orow col"><span id="lD"></span><div class="seg full" id="segD" role="group"><button type="button" class="segb" data-d="a" id="bDa" aria-pressed="false"></button><button type="button" class="segb" data-d="b" id="bDb" aria-pressed="false"></button><button type="button" class="segb" data-d="ab" id="bDab" aria-pressed="true"></button></div><span class="shnote deckcnt" id="deckCnt"></span></div>
+  </div>
+  <div class="shade" id="shade" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="shT">
+      <h2 id="shT"></h2>
+      <img id="shImg" alt="">
+      <p class="shnote" id="shNote"></p>
+      <div class="shbtns"><button type="button" class="draw" id="shCopy"></button><button type="button" class="ghost" id="shClose"></button></div>
+    </div>
+  </div>
+  <section class="reading" id="reading" aria-label="Tolkning"></section>
+  <div class="actions" id="actions"></div>
+  <p style="margin:0;text-align:center"><a href="https://ko-fi.com/marcusmedina" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:44px;color:var(--muted)">☕ Ko-fi</a></p>
+  <p class="sr" id="live" aria-live="polite"></p>
+</main>
+
+<script>
+/* ===== Änglakatten: lib.js (katt, tillbehör, hjälpare, kortregister) ===== */
+const H=[['#B5372E','#F5D9D3'],['#A5650E','#F4E4BE'],['#2E7A57','#D3EADB'],['#6A4C9C','#E2D9F0'],['#1F6F9F','#D0E5F2'],['#B8397A','#F5D6E6']];
+const CATS={
+  a:[{sv:'Skyddsängel',en:'Guardian angel',h:4},{sv:'Ärkeängel',en:'Archangel',h:0},{sv:'Hemängel',en:'Home angel',h:1},{sv:'Drömängel',en:'Dream angel',h:3},{sv:'Ljusängel',en:'Light angel',h:5},{sv:'Lyckoängel',en:'Luck angel',h:2}],
+  b:[{sv:'Andlig guide',en:'Spirit guide',h:3},{sv:'Förfader',en:'Ancestor',h:1},{sv:'Djurande',en:'Animal spirit',h:2},{sv:'Elementguide',en:'Element guide',h:4},{sv:'Stjärnguide',en:'Star guide',h:5},{sv:'Mästare',en:'Master',h:0}]
+};
+const FUR={o:['#E8964A','#F8D3A4'],g:['#9CA4B5','#DDE2EA'],k:['#46435F','#8E8BAA'],w:['#F4ECDF','#FFFFFF'],c:['#CFA06A','#F0DDBD']};
+const S=(x,y,s=9)=>`<path class="g" transform="translate(${x} ${y}) scale(${s/9})" d="M0-9Q2-2 9 0Q2 2 0 9Q-2 2-9 0Q-2-2 0-9Z"/>`;
+const HT=(x,y,k=1,c='rd')=>`<path class="${c}" transform="translate(${x} ${y}) scale(${k})" d="M0 9C-13-1-9-12 0-5C9-12 13-1 0 9z"/>`;
+const ring=(n,f)=>Array.from({length:n},(_,i)=>f(i*2*Math.PI/n,i)).join('');
+const mir=s=>`<g transform="translate(120 0) scale(-1 1)">${s}</g>`;
+const pp=(x,y)=>`<g class="k x"><ellipse cx="${x}" cy="${y+3}" rx="4" ry="3.2"/><circle cx="${x-4.5}" cy="${y-2}" r="1.6"/><circle cx="${x-1.5}" cy="${y-4}" r="1.6"/><circle cx="${x+1.5}" cy="${y-4}" r="1.6"/><circle cx="${x+4.5}" cy="${y-2}" r="1.6"/></g>`;
+
+function eye(m,x){
+  switch(m){
+    case 'w':return `<circle class="p" cx="${x}" cy="63" r="8"/><circle class="k x" cx="${x}" cy="64" r="3"/>`;
+    case 's':return `<circle class="p" cx="${x}" cy="64" r="6.5"/><circle class="k x" cx="${x+1}" cy="65" r="3"/><path class="fu" d="M${x-6.5} 64a6.5 6.5 0 0 1 13 0z"/>`;
+    case 'h':return `<path class="z" d="M${x-6} 66Q${x} 57 ${x+6} 66"/>`;
+    case 'd':return `<circle class="p" cx="${x}" cy="64" r="7.5"/><path class="z" stroke-width="1.5" d="M${x-1} 64a1 1 0 0 1 2 0a2 2 0 0 1-4 0a3 3 0 0 1 6 0a4 4 0 0 1-8 0a5 5 0 0 1 10 0"/>`;
+    case 'u':return `<circle class="p" cx="${x}" cy="63" r="6.5"/><circle class="k x" cx="${x}" cy="60.5" r="3"/>`;
+    case 'i':return `<circle class="p" cx="${x}" cy="64" r="6.5"/><circle class="k x" cx="${x+3}" cy="64.5" r="3"/>`;
+    default:return `<circle class="p" cx="${x}" cy="64" r="6"/><circle class="k x" cx="${x}" cy="65" r="3"/>`;
+  }
+}
+const MOUTH={
+  s:'<path class="z" d="M54 79Q57 83 60 78Q63 83 66 79"/>',
+  o:'<ellipse class="k x" cx="60" cy="81" rx="3.5" ry="4.5"/>',
+  f:'<path class="z" d="M55 80h10"/>'
+};
+function cat(o={}){
+  const [f1,f2]=FUR[o.f||'o'];
+  const tab=o.t?'<path class="z" stroke-width="2" d="M56 41v7M60 40v8M64 41v7"/>':'';
+  return `<g style="--fur:${f1};--fur2:${f2}">`+
+    `<path class="fu" d="M26 122C26 98 42 90 60 90s34 8 34 32z"/><path class="fv x" d="M48 122C48 106 52 98 60 98s12 8 12 24z"/>`+
+    `<path class="fu" d="M31 54L28 20L56 39z"/><path class="fu" d="M89 54L92 20L64 39z"/>`+
+    `<path class="fv" d="M35 44L34 29L47 38z"/><path class="fv" d="M85 44L86 29L73 38z"/>`+
+    `<ellipse class="fu" cx="60" cy="66" rx="31" ry="27"/>${tab}<ellipse class="fv x" cx="60" cy="77" rx="13" ry="8"/>`+
+    eye(o.e,49)+eye(o.e,71)+`<path class="pk" d="M56 72h8l-4 5z"/>`+MOUTH[o.m||'s']+
+    `<path class="z" stroke-width="1.6" d="M30 70L45 73M30 78L45 77M90 70L75 73M90 78L75 77"/></g>`;
+}
+
+/* Tillbehör bakom katten */
+const BK={
+  wings:()=>{const w='<path class="p" d="M36 98C18 100 6 84 6 62C14 70 20 68 22 60C24 70 30 76 38 80Z"/><path class="z" d="M13 70Q22 80 32 88"/>';return w+mir(w)},
+  bwings:()=>{const w='<path class="a" d="M36 100C12 104 4 76 6 42C14 54 22 52 26 44C28 58 34 70 42 78Z"/><path class="z" d="M12 58Q24 78 34 90M18 50Q28 70 38 84"/>';return w+mir(w)},
+  rays:()=>ring(12,a=>{const f=n=>n.toFixed(1),c=Math.cos(a),s=Math.sin(a);return `<path class="sg" stroke-width="3" d="M${f(60+c*50)} ${f(66+s*50)}L${f(60+c*60)} ${f(66+s*60)}"/>`}),
+  aura:()=>'<circle class="g" cx="60" cy="64" r="55" opacity=".4"/>',
+  cloak:()=>'<path class="b" d="M60 78L12 124H108Z"/>',
+  moon:()=>'<path class="g" d="M96 12a14 14 0 1 0 14 18a11 11 0 0 1-14-18z"/>',
+  sun:()=>'<circle class="g" cx="22" cy="22" r="11"/>'+ring(8,a=>{const f=n=>n.toFixed(1),c=Math.cos(a),s=Math.sin(a);return `<path class="sg" stroke-width="2.5" d="M${f(22+c*15)} ${f(22+s*15)}L${f(22+c*20)} ${f(22+s*20)}"/>`}),
+  stars:()=>S(14,34,9)+S(106,26,10)+S(108,62,6),
+  hearts:()=>HT(14,30,.8)+HT(106,38,1)+HT(102,72,.6,'pk'),
+  window:()=>'<rect class="i" x="14" y="12" width="92" height="98" rx="4"/><path class="z" d="M60 12V110M14 61H106"/><rect class="w" x="8" y="108" width="104" height="9" rx="2"/>',
+  door:()=>'<rect class="w" x="22" y="8" width="76" height="116" rx="4"/><circle class="g" cx="88" cy="70" r="4"/><path class="z" d="M34 22h52v30H34zM34 62h52v50H34z"/>',
+  rain:()=>[[14,18],[34,8],[88,10],[106,22],[100,50],[18,50]].map(([x,y])=>`<path class="i" d="M${x} ${y}q-4 6 0 9q4-3 0-9z"/>`).join(''),
+  snow:()=>[[14,18],[34,8],[88,10],[106,22],[100,50],[18,50],[108,84],[12,84]].map(([x,y])=>`<circle class="p" cx="${x}" cy="${y}" r="3"/>`).join(''),
+  mist:()=>'<ellipse class="p" cx="30" cy="30" rx="26" ry="7" opacity=".8"/><ellipse class="p" cx="92" cy="50" rx="26" ry="7" opacity=".8"/><ellipse class="p" cx="26" cy="84" rx="22" ry="6" opacity=".8"/>',
+  bolt:()=>'<path class="g" d="M96 6L80 38H92L84 64L108 28H95Z"/>',
+  wind:()=>'<path class="z" d="M6 30H32C42 30 42 20 34 20M6 44H22C30 44 30 54 24 54M88 24H112M92 40H108C116 40 116 30 110 30"/>',
+  pyramid:()=>'<path class="g" d="M8 114L60 16L112 114Z"/><path class="z" d="M60 16L60 114"/>',
+  arch:()=>'<path class="t" d="M14 124V54C14 16 106 16 106 54V124Z"/><path class="z" d="M26 124V56C26 30 94 30 94 56V124"/>',
+  web:()=>'<path class="z" stroke-width="1.6" d="M4 4L44 4M4 4L4 44M4 4L30 30M14 4Q14 14 4 14M24 4Q24 24 4 24M34 4Q34 34 4 34M116 4L76 4M116 4L116 44M116 4L90 30M106 4Q106 14 116 14M96 4Q96 24 116 24"/>'
+};
+/* Tillbehör framför katten */
+const FR={
+  halo:()=>'<ellipse class="g" cx="60" cy="22" rx="20" ry="5.5"/>',
+  crown:()=>'<path class="g" d="M47 40L49 27L55 34L60 24L65 34L71 27L73 40Z"/>',
+  hat:()=>'<path class="n" d="M42 42L60 2L78 42Z"/><ellipse class="n" cx="60" cy="42" rx="30" ry="6"/>'+S(60,26,6),
+  specs:()=>'<circle class="z" cx="49" cy="64" r="9"/><circle class="z" cx="71" cy="64" r="9"/><path class="z" d="M58 64h4"/>',
+  gem:()=>'<path class="g" d="M60 43l5 6-5 8-5-8z"/>',
+  scarf:()=>'<path class="a" d="M38 90Q60 104 82 90L84 99Q60 112 36 99Z"/><path class="a" d="M72 104L82 124L70 122L66 108Z"/>',
+  collar:()=>'<path class="rd" d="M38 92Q60 104 82 92L82 97Q60 109 38 97Z"/><circle class="g" cx="60" cy="105" r="4.5"/>',
+  torc:()=>'<path class="sg" stroke-width="5" d="M38 94Q60 108 82 94"/><circle class="g" cx="60" cy="104" r="4"/>',
+  lantern:()=>'<circle class="g x" cx="96" cy="99" r="17" opacity=".3"/><path class="z" d="M88 87C88 78 104 78 104 87"/><rect class="g" x="86" y="87" width="20" height="24" rx="4"/><path class="z" d="M96 87V111M86 99H106"/><rect class="k" x="84" y="110" width="24" height="6" rx="2"/>',
+  candle:()=>'<rect class="p" x="90" y="98" width="12" height="24" rx="2"/><path class="g" d="M96 96C90 90 94 86 96 80C100 86 102 92 96 96Z"/>',
+  book:()=>'<rect class="a" x="74" y="98" width="36" height="24" rx="3"/><path class="z" d="M80 98V122"/>'+S(95,110,6),
+  scroll:()=>'<path class="p" d="M78 100h30v18H78z"/><ellipse class="p" cx="78" cy="109" rx="3.5" ry="9"/><path class="z" d="M84 106h18M84 112h14"/>',
+  feather:()=>'<path class="p" d="M16 120C8 100 22 84 38 78C36 96 30 110 16 120Z"/><path class="z" d="M16 120L36 82"/>',
+  yarn:()=>'<circle class="rd" cx="26" cy="108" r="12"/><path class="z" d="M16 104Q28 112 36 106M20 116Q30 104 38 112"/>',
+  fish:()=>'<path class="i" d="M72 108C82 96 98 98 104 108C98 118 82 120 72 108Z"/><path class="i" d="M104 108L114 100V116Z"/><circle class="k x" cx="80" cy="106" r="1.8"/>',
+  box:()=>'<path class="w" d="M16 100H104V124H16Z"/><path class="z" d="M16 100L10 90H44L50 100M104 100L110 90H76L70 100"/>',
+  jar:()=>'<rect class="i" x="76" y="92" width="28" height="30" rx="5"/><rect class="rd" x="74" y="86" width="32" height="9" rx="3"/><ellipse class="g" cx="90" cy="114" rx="7" ry="4"/>',
+  bowl:()=>'<path class="rd" d="M22 108H98C96 120 84 124 60 124C36 124 24 120 22 108Z"/><circle class="w" cx="40" cy="106" r="4"/><circle class="w" cx="52" cy="104" r="4"/><circle class="w" cx="64" cy="105" r="4"/><circle class="w" cx="76" cy="106" r="4"/>',
+  mouse:()=>'<ellipse class="t" cx="96" cy="112" rx="11" ry="7"/><circle class="t" cx="87" cy="105" r="4"/><circle class="pk" cx="104" cy="106" r="3"/><path class="z" d="M107 114Q118 110 114 100"/>',
+  cushion:()=>'<path class="pk" d="M14 106Q60 96 106 106L110 124H10Z"/>'+S(60,114,6),
+  blanket:()=>'<path class="a" d="M12 104Q60 92 108 104L112 124H8Z"/><path class="z" d="M22 112h12M44 115h12M66 114h12M88 112h12"/>',
+  basket:()=>'<path class="w" d="M18 100H102L96 124H24Z"/><path class="z" d="M22 109H98M24 117H96M44 100L42 124M60 100V124M76 100L78 124"/>',
+  radiator:()=>'<rect class="t" x="12" y="100" width="96" height="22" rx="3"/><path class="z" d="M26 100V122M40 100V122M54 100V122M68 100V122M82 100V122M96 100V122"/>',
+  sofa:()=>'<path class="b" d="M4 100Q4 90 14 90H106Q116 90 116 100V124H4Z"/><path class="z" d="M4 108H116"/>',
+  can:()=>'<path class="t" d="M80 106V120C80 126 108 126 108 120V106Z"/><ellipse class="t" cx="94" cy="106" rx="14" ry="5"/><rect class="rd" x="80" y="110" width="28" height="9"/>',
+  gift:()=>'<rect class="rd" x="76" y="98" width="28" height="24" rx="2"/><path class="g" d="M90 98V122M76 110H104"/><path class="g" d="M90 98C82 88 76 98 90 98C104 88 98 98 90 98Z"/>',
+  key:()=>'<circle class="g" cx="24" cy="108" r="9"/><circle class="k x" cx="24" cy="108" r="3.4"/><path class="g" d="M32 106H60V111H32Z"/><path class="g" d="M52 111V117H57V111"/>',
+  saucer:()=>'<ellipse class="p" cx="60" cy="118" rx="32" ry="7"/><ellipse class="i" cx="60" cy="116" rx="25" ry="4.5"/>',
+  dot:()=>'<circle class="rd" cx="100" cy="28" r="6"/><circle class="z" cx="100" cy="28" r="12" stroke-dasharray="3 3"/>',
+  butterfly:()=>'<path class="pk" d="M100 30C88 16 84 40 100 36C84 46 96 58 100 38C104 58 116 46 100 36C116 40 112 16 100 30Z"/>',
+  bird:()=>'<ellipse class="i" cx="100" cy="30" rx="10" ry="6"/><circle class="i" cx="108" cy="26" r="5"/><path class="g" d="M112 26l6 2-6 2z"/><path class="i" d="M92 30L80 24L90 34Z"/>',
+  yin:()=>'<circle class="p" cx="98" cy="30" r="13"/><path class="k" d="M98 17a13 13 0 0 1 0 26a6.5 6.5 0 0 1 0-13a6.5 6.5 0 0 0 0-13z"/>',
+  lotus:()=>'<path class="pk" d="M60 124C44 120 34 108 36 98C46 102 54 108 60 118C66 108 74 102 84 98C86 108 76 120 60 124Z"/><path class="pk" d="M60 122C52 114 52 104 60 96C68 104 68 114 60 122Z"/>',
+  drum:()=>'<path class="rd" d="M30 104V122C30 127 90 127 90 122V104Z"/><ellipse class="p" cx="60" cy="104" rx="30" ry="7"/>',
+  wand:()=>'<path class="z" stroke-width="4" d="M94 124L108 74"/>'+S(110,64,9)+S(92,52,5),
+  cauldron:()=>'<path class="k" d="M26 106H94C96 118 88 124 60 124C32 124 24 118 26 106Z"/><ellipse class="f" cx="60" cy="106" rx="34" ry="6"/><circle class="f" cx="50" cy="98" r="4"/><circle class="f" cx="70" cy="96" r="3"/>',
+  bubbles:()=>'<circle class="i" cx="18" cy="40" r="7"/><circle class="i" cx="100" cy="30" r="9"/><circle class="i" cx="108" cy="64" r="5"/><circle class="i" cx="14" cy="76" r="4"/>',
+  scope:()=>'<path class="a" d="M66 108L104 76L110 84L72 116Z"/><path class="g" d="M102 74L108 70L114 80L108 84Z"/>',
+  compass:()=>'<circle class="p" cx="94" cy="106" r="14"/><path class="rd" d="M94 94L99 106H89Z"/><path class="k" d="M94 118L89 106H99Z"/>',
+  waves:()=>'<path class="i" d="M0 112Q10 104 20 112T40 112T60 112T80 112T100 112T120 112V124H0Z"/>',
+  hill:()=>'<path class="f" d="M0 112C30 102 50 108 62 114C82 104 104 104 120 110V124H0Z"/>',
+  clouds:()=>'<path class="p" d="M2 114C2 104 14 102 20 106C24 98 38 98 42 106C48 100 62 102 64 110C72 104 88 106 90 112C98 108 114 110 118 116V124H2Z"/>',
+  shelf:()=>'<rect class="w" x="4" y="104" width="112" height="11" rx="2"/><path class="z" d="M16 115V124M104 115V124"/>',
+  flame:()=>'<path class="rd" d="M78 124C70 112 82 106 80 94C90 100 92 110 96 108C98 102 96 98 100 92C110 104 114 116 106 124Z"/><path class="g" d="M88 124C84 118 92 114 94 108C100 114 102 120 98 124Z"/>',
+  drops:()=>'<path class="i" d="M16 94q-8 12 0 18q8-6 0-18z"/><path class="i" d="M104 86q-6 9 0 14q6-5 0-14z"/><path class="i" d="M108 108q-5 8 0 12q5-4 0-12z"/>',
+  leaf:()=>'<path class="f" d="M8 120C10 102 22 94 34 96C34 108 24 118 8 120Z"/><path class="z" d="M10 118L28 100"/><path class="f" d="M110 120C108 106 98 100 88 102C88 112 96 118 110 120Z"/>',
+  stone:()=>'<path class="t" d="M76 124C76 108 88 102 102 106C114 110 116 118 112 124Z"/><path class="z" d="M90 112l6 3"/>',
+  hay:()=>'<rect class="g" x="14" y="102" width="46" height="22" rx="3"/><path class="z" d="M24 102V124M36 102V124M48 102V124"/>',
+  books:()=>'<rect class="a" x="68" y="110" width="40" height="10" rx="2"/><rect class="rd" x="72" y="101" width="32" height="9" rx="2"/><rect class="f" x="70" y="92" width="34" height="9" rx="2"/>',
+  prints:()=>pp(18,112)+pp(100,106)+pp(22,88),
+  spark:()=>S(16,98,7)+S(104,100,8)+'<path class="g" d="M92 6L80 34H90L84 56L104 26H94Z"/>'
+};
+const ACCNAMES=[...Object.keys(BK),...Object.keys(FR)];
+
+/* Konstspråk: "päls ögon mun rand | tillbehör tillbehör ..." */
+function art(sp){
+  const [h,a=''] = sp.split('|');
+  const [f,e,m,t]=h.trim().split(/\s+/);
+  const names=a.trim()?a.trim().split(/\s+/):[];
+  let back='',front='';
+  for(const n of names){
+    if(BK[n])back+=BK[n]();else if(FR[n])front+=FR[n]();else throw new Error('Okänt tillbehör: '+n+' i "'+sp+'"');
+  }
+  return back+cat({f,e,m,t:t==='1'})+front;
+}
+
+/* Kortregister: två lekar om 64 kort */
+const DK={a:[],b:[]};
+const mk=d=>(sn,en,so,eo,c,sp,ts,te)=>{DK[d].push({d,no:DK[d].length+1,n:{sv:sn,en:en},o:{sv:so,en:eo},c,sp,t:{sv:ts,en:te}})};
+const A=mk('a'),B=mk('b');
+/* ===== Skyddsänglar 1-16: Skyddsängel (11) + Ärkeängel (1-5 av 10) ===== */
+A("Skyddsängeln Fnurr","Guardian Angel Fnurr","Vaktängeln","The guardian angel",0,"o n s 1|shelf wings halo",
+["Någon vakar över dig, och den sitter på hyllan. Du är inte ensam, inte ens när rummet är tomt.",
+ "Skydd syns sällan. Fnurr bevakar dig med halvslutna ögon, redo att agera, men bara om det blir riktigt nödvändigt.",
+ "Fnurr har suttit däruppe hela tiden och sett allt. Du klarar mer än du tror, och du behöver inte bevisa det för en hylla."],
+["Someone is watching over you, and it's sitting on the shelf. You are not alone, not even when the room is empty.",
+ "Protection is rarely visible. Fnurr watches you through half-closed eyes, ready to act, but only if it becomes truly necessary.",
+ "Fnurr has been up there all along, seeing everything. You manage more than you think, and you don't have to prove it to a shelf."]);
+
+A("Nattvakten","The Night Watch","Nattväktaren","The night watchman",0,"k w f 0|moon stars lantern",
+["Medan andra sover håller någon vakt. Du får vila i natt, för uppgiften är redan tagen.",
+ "Nattvakten patrullerar korridoren klockan tre. Det du hör i mörkret är oftast bara en galopp på väg förbi.",
+ "Nattvakten rusar nerför hallen mitt i natten för att kolla läget. Det du hör är omsorg, bara med lite för mycket fart."],
+["While others sleep, someone keeps watch. You may rest tonight, because the job is already taken.",
+ "The Night Watch patrols the hallway at three a.m. What you hear in the dark is usually just a gallop passing by.",
+ "The Night Watch thunders down the hall in the middle of the night to check things out. What you hear is care, only with a bit too much speed."]);
+
+A("Dörrvakten","The Doorkeeper","Portvakten","The gatekeeper",0,"w n s 0|door collar",
+["Någon bestämmer vad som får komma in. Du får också välja vem som släpps förbi din tröskel.",
+ "Dörrvakten sitter vid dörren och granskar varje gäst. Vissa får en bunt, vissa en blick. Lita på samma sorts magkänsla.",
+ "Du behöver inte öppna för alla. Dörrvakten väntar tills det knackar, tar en lång titt och avgör sedan om det ens är värt att resa sig."],
+["Someone decides what may come in. You also get to choose who passes your threshold.",
+ "The Doorkeeper sits by the door and inspects every guest. Some get a head-bunt, some get a stare. Trust the same instinct.",
+ "You don't have to open for everyone. The Doorkeeper waits for the knock, takes a long look, and then decides whether it's even worth getting up."]);
+
+A("Skuggjagaren","The Shadow Chaser","Beskyddaren mot mörkret","Protector against darkness",0,"g w o 0|rays stars",
+["Det som skrämmer dig är mindre än du tror. Skuggjagaren har redan slagit ner på det.",
+ "Skuggjagaren hoppar på fläcken som rör sig. Det handlar inte om att bekämpa mörkret, utan om att visa att det går att leka med.",
+ "Fläcken på väggen var bara strålkastarljus från en bil. Skuggjagaren vet det, men jagar den ändå, för modet sitter i att våga försöka."],
+["What frightens you is smaller than you think. The Shadow Chaser has already pounced on it.",
+ "The Shadow Chaser leaps at the spot that moves. It isn't about fighting the dark, but about showing it can be played with.",
+ "The spot on the wall was just a car's headlights. The Shadow Chaser knows, and chases it anyway, because courage lives in giving it a go."]);
+
+A("Trappvakten","The Stair Guard","Tröskelväktaren","The threshold keeper",0,"c n s 1|clouds halo",
+["Du står vid en övergång. Stanna en stund på översta trappsteget och se dig omkring innan du går vidare.",
+ "Trappvakten sitter på översta steget och ser både ned och upp. Ingen brådska, men ingen får heller snubbla förbi obemärkt.",
+ "Trappvakten ligger precis där du skulle gå, så att du måste sakta ner. Det är för din skull."],
+["You stand at a transition. Pause on the top step and look around before moving on.",
+ "The Stair Guard sits on the top step and sees both down and up. No rush, but no one gets to stumble past unnoticed either.",
+ "The Stair Guard lies exactly where you were about to walk, so you have to slow down. It's for your own good."]);
+
+A("Fönstervaktaren","The Window Watcher","Utkiksängeln","The lookout angel",0,"o u s 0|window bird",
+["Något är på väg, så håll utkik. Fönstervaktaren har redan upptäckt det och kommenterar med små läten.",
+ "Fönstervaktaren ser fågeln långt innan du gör det. Att observera utan att rusa ut är också en form av handling.",
+ "Titta ut en stund i dag. Fönstervaktaren lovar inget svar på din fråga, men väl en fågel, en molnbildning och en förbipasserande hund."],
+["Something is on its way, so keep a lookout. The Window Watcher has already spotted it and is commenting with small chirps.",
+ "The Window Watcher sees the bird long before you do. Observing without rushing out is also a way of acting.",
+ "Look out for a while today. The Window Watcher promises no answer to your question, but does offer a bird, a cloud formation and a passing dog."]);
+
+A("Kartongskyddet","The Cardboard Shelter","Helgedomen","The sanctuary",0,"o s s 0|box halo",
+["Du behöver ett litet, tryggt hörn. En kartong duger gott, och den behöver inte vara större än du.",
+ "Kartongskyddet är en helgedom i brunt wellpapp. Att krypa ihop en stund är inte att fly, utan att samla kraft.",
+ "Den nya, dyra sängen står orörd, men kartongen är upptagen. Trygghet handlar om att det passar, inte om vad det kostade."],
+["You need a small, safe corner. A cardboard box will do nicely, and it needn't be bigger than you.",
+ "The Cardboard Shelter is a sanctuary of brown corrugate. Curling up for a while isn't escaping, it's gathering strength.",
+ "The new, expensive bed stands untouched while the box is occupied. Safety is about fit, not about what it cost."]);
+
+A("Svansskölden","The Tail Shield","Sköldängeln","The shield angel",0,"k n s 1|cloak halo",
+["Du har mer skydd än du märker. Svansen ligger runt dig som en mjuk sköld.",
+ "Svansskölden lindar sig om tassarna när det blåser. Skydd kan vara mjukt, och det kan vara tyst.",
+ "Den som lägger svansen runt dig behöver aldrig säga något. Ta emot omtanken utan att kräva en förklaring, så som katten gör."],
+["You have more protection than you realize. A tail curls around you like a soft shield.",
+ "The Tail Shield wraps around the paws when the wind picks up. Protection can be soft, and it can be quiet.",
+ "Whoever wraps their tail around you need never say a word. Accept the care without demanding an explanation, the way a cat does."]);
+
+A("Gränsvakten","The Boundary Keeper","Gränsvakten","The border guard",0,"w n f 1|halo prints",
+["Det är dags att sätta en gräns, vänligt men tydligt. En liten tass på handen räcker långt.",
+ "Gränsvakten säger ifrån med en mjuk men bestämd tass. Det gör ingen illa och ingen missförstår. Nej är en hel mening.",
+ "Efter tre klappar går Gränsvakten därifrån, och ingen tar illa upp. En gräns är ett sätt att orka vara kvar."],
+["It is time to set a boundary, kindly but clearly. A small paw on the hand goes a long way.",
+ "The Boundary Keeper speaks up with a soft but firm paw. It hurts no one and no one misunderstands. No is a complete sentence.",
+ "After three pats, the Boundary Keeper walks away, and nobody takes offense. A boundary is simply a way to have the energy to stay."]);
+
+A("Takvakten","The Rooftop Sentinel","Tornväktaren","The tower watchman",0,"k n f 0|arch moon stars",
+["Gå upp en bit för överblick. Därifrån ser du sammanhanget, och det mesta ser mindre ut än det kändes nere på golvet.",
+ "Takvakten sitter högst upp och ser hela gatan. Avstånd ger lugn. Ta ett steg tillbaka innan du bestämmer dig.",
+ "Takvakten lovar ingenting om gatan, men den ser den. Bra beslut fattas ofta från en lite högre punkt, med vinden i morrhåren."],
+["Climb up a little for perspective. From there you see the context, and most things look smaller than they felt down on the floor.",
+ "The Rooftop Sentinel sits up high and sees the whole street. Distance brings calm. Step back before you decide.",
+ "The Rooftop Sentinel promises nothing about the street, but it sees it. Good decisions are often made from a slightly higher spot, with wind in the whiskers."]);
+
+A("Följeängeln","The Companion Angel","Följeslagaren","The faithful companion",0,"c n s 0|halo prints scarf",
+["Du får sällskap på vägen, även till badrummet. Någon följer med dig, vad du än ska göra.",
+ "Följeängeln går ett steg bakom och tittar. Inget behöver sägas. Att ha sällskap är ibland hela svaret.",
+ "Du försöker göra något själv, men Följeängeln sitter redan där och tittar uppmuntrande. Ingen klarar allt ensam, och ingen behöver försöka heller."],
+["You'll have company along the way, even to the bathroom. Someone follows you, whatever you're about to do.",
+ "The Companion Angel walks a step behind and watches. Nothing needs saying. Sometimes company is the whole answer.",
+ "You're trying to do something alone, but the Companion Angel is already there, looking on encouragingly. No one manages everything alone, and no one has to try."]);
+
+A("Ärkeängel Mikael-Miau","Archangel Michael-Meow","Ärkeängel Mikael","Archangel Michael",1,"o w o 0|bwings rays halo",
+["Mod finns när det behövs. Ärkeängel Mikael-Miau ställer sig mellan dig och dammsugaren och driver bort den med ren närvaro.",
+ "Mikael-Miau gör sig stor, med svansen som en flaskborste. Mod är inte att vara orädd, utan att stå kvar tills hotet drar sig tillbaka.",
+ "Dammsugaren låter farlig, men Mikael-Miau har sett den förut. Be om det mod du behöver. Det kommer, och det kommer med full kattsvans."],
+["Courage appears when it's needed. Archangel Michael-Meow stands between you and the vacuum cleaner and drives it off with sheer presence.",
+ "Michael-Meow puffs up, tail like a bottle brush. Courage is not being fearless but standing your ground until the threat withdraws.",
+ "The vacuum cleaner sounds dangerous, but Michael-Meow has seen it before. Ask for the courage you need. It arrives with a fully fluffed tail."]);
+
+A("Ärkeängel Rafael-Rofylld","Archangel Raphael-Restful","Ärkeängel Rafael","Archangel Raphael",1,"w s s 0|bwings lotus aura halo",
+["Ta det lugnt. Ärkeängel Rafael-Rofylld ber dig lägga dig ner en stund, och det är faktiskt ett viktigt uppdrag.",
+ "Rafael-Rofylld tvättar sig långsamt och noggrant. Återhämtning är ingen lättja, det är underhåll av det som bär dig.",
+ "Du behöver inte prestera dig ur tröttheten. Lägg dig i solen, strunta i listan och låt Rafael-Rofylld sköta resten. Mjukhet har ingen deadline."],
+["Take it easy. Archangel Raphael-Restful asks you to lie down for a while, and that is actually an important assignment.",
+ "Raphael-Restful washes slowly and thoroughly. Recovery isn't laziness, it's maintenance of whatever carries you.",
+ "You don't have to perform your way out of tiredness. Lie in the sun, ignore the list and let Raphael-Restful handle the rest. There's no deadline for softness."]);
+
+A("Ärkeängel Gabriel-Gnäll","Archangel Gabriel-Yowl","Ärkeängel Gabriel","Archangel Gabriel",1,"g w o 0|bwings halo scroll",
+["Ett budskap är på väg, och det kommer att höras. Ärkeängel Gabriel-Gnäll har något viktigt att meddela klockan fem på morgonen.",
+ "Gabriel-Gnäll står vid köksdörren och förkunnar att dagen har börjat. Budskap kan vara krävande, men de handlar oftast om något som räknas.",
+ "Lyssna på det som upprepas. Gabriel-Gnäll säger samma sak tills du förstår, och det kan gälla en skål, en dörr eller dina egna behov."],
+["A message is on its way, and it will be audible. Archangel Gabriel-Yowl has something important to announce at five in the morning.",
+ "Gabriel-Yowl stands by the kitchen door and proclaims that the day has begun. Messages can be demanding, but they usually concern something that matters.",
+ "Listen to what keeps repeating. Gabriel-Yowl says the same thing until you understand, and it may concern a bowl, a door or your own needs."]);
+
+A("Ärkeängel Uriel-Morrhår","Archangel Uriel-Whisker","Ärkeängel Uriel","Archangel Uriel",1,"k n s 1|bwings specs gem",
+["En insikt är på väg. Ärkeängel Uriel-Morrhår känner av den i luften långt innan den hunnit bli ord.",
+ "Morrhåren registrerar det som ögonen missar. Uriel-Morrhår ber dig lita på den lilla känslan av att det finns en bättre öppning.",
+ "Visdom är att veta om man får plats. Uriel-Morrhår mäter allt och går bara in där det går. Mät två gånger, hoppa en."],
+["An insight is coming. Archangel Uriel-Whisker senses it in the air long before it has been put into words.",
+ "Whiskers register what the eyes miss. Uriel-Whisker asks you to trust the small feeling that a better opening exists.",
+ "Wisdom is knowing whether you fit. Uriel-Whisker measures everything and only goes where it works. Measure twice, jump once."]);
+
+A("Ärkeängel Chamuel-Kramis","Archangel Chamuel-Cuddle","Ärkeängel Chamuel","Archangel Chamuel",1,"w h s 0|bwings hearts halo",
+["Kärlek finns i närheten, och den vill sitta i knät. Ärkeängel Chamuel-Kramis gör sig bekväm utan att fråga om lov.",
+ "Chamuel-Kramis spinner som en liten maskin av tillgivenhet. Kärlek visar sig ofta som någon som ligger lite för nära och är lite för varm.",
+ "Du får ta emot lika mycket som du ger. Chamuel-Kramis knådar din tröja, och det är kärlek, inte kritik."],
+["Love is nearby, and it wants to sit in your lap. Archangel Chamuel-Cuddle makes itself comfortable without asking.",
+ "Chamuel-Cuddle purrs like a little engine of affection. Love often shows up as someone lying slightly too close and being slightly too warm.",
+ "You may receive as much as you give. Chamuel-Cuddle kneads your sweater, and that is love, not criticism."]);
+/* ===== Skyddsänglar 17-32: Ärkeängel (6-10) + Hemängel (11) ===== */
+A("Ärkeängel Zadkiel-Zzz","Archangel Zadkiel-Zzz","Ärkeängel Zadkiel","Archangel Zadkiel",1,"o s s 0|bwings aura halo",
+["Du får förlåta, och du får bli förlåten. Ärkeängel Zadkiel-Zzz har redan glömt vad det gällde och somnat.",
+ "Zadkiel-Zzz var arg i tio minuter över sin klorplanka och väntar nu vid din fot. Förlåtelse går ofta fortare än man tror.",
+ "Att bära ett agg kostar mer energi än en katt har att ge. Zadkiel-Zzz släpper det, sträcker ut sig och sover vidare, och det får du göra också."],
+["You may forgive, and you may be forgiven. Archangel Zadkiel-Zzz has already forgotten what it was about and fallen asleep.",
+ "Zadkiel-Zzz was angry for ten minutes over a scratching post and now waits by your foot. Forgiveness is usually quicker than expected.",
+ "Holding a grudge costs more energy than a cat has to spare. Zadkiel-Zzz lets go, stretches out and sleeps on, and you may do the same."]);
+
+A("Ärkeängel Jofiel-Jippi","Archangel Jophiel-Yippee","Ärkeängel Jofiel","Archangel Jophiel",1,"c h o 0|bwings stars butterfly",
+["Se skönheten i det vanliga. Ärkeängel Jofiel-Jippi hittar glädje i en kapsyl, en fläck av ljus och ett enda lyckat hopp.",
+ "Jofiel-Jippi gör vardagen till lekplats. Kreativitet börjar med att något tråkigt plötsligt blir oemotståndligt.",
+ "Det behöver inte vara fint för att vara vackert. Jofiel-Jippi älskar kartongbiten mer än presenten. Låt det du skapar få vara lekfullt och lite fel."],
+["See the beauty in the ordinary. Archangel Jophiel-Yippee finds joy in a bottle cap, a patch of light and one successful leap.",
+ "Jophiel-Yippee turns everyday life into a playground. Creativity begins when something dull suddenly becomes irresistible.",
+ "It doesn't have to be fine to be beautiful. Jophiel-Yippee loves the scrap of cardboard more than the gift. Let what you make be playful and a little off."]);
+
+A("Ärkeängel Haniel-Hoppsan","Archangel Haniel-Oops","Ärkeängel Haniel","Archangel Haniel",1,"g d s 0|bwings clouds halo",
+["Nåd finns även när det går snett. Ärkeängel Haniel-Hoppsan missar hyllan, landar på fötterna och låtsas att det var meningen.",
+ "Haniel-Hoppsan trillar av soffkanten och börjar genast tvätta sig. Värdighet handlar om hur man reser sig, inte om att aldrig ha fallit.",
+ "Klumpiga stunder är mänskliga, och kattiga. Skratta lite, borsta av dig och gå vidare som om du hade en plan hela tiden. Så gör Haniel-Hoppsan."],
+["Grace exists even when things go sideways. Archangel Haniel-Oops misses the shelf, lands on its feet and pretends it was intentional.",
+ "Haniel-Oops tumbles off the sofa arm and immediately starts washing. Dignity is about how you rise, not about never having fallen.",
+ "Clumsy moments are human, and feline. Laugh a little, dust yourself off and carry on as if you had a plan all along. That is how Haniel-Oops does it."]);
+
+A("Ärkeängel Metatron-Matte","Archangel Metatron-Munch","Ärkeängel Metatron","Archangel Metatron",1,"k n s 1|bwings book halo",
+["Allt är noterat. Ärkeängel Metatron-Matte vet exakt bakom vilken skåpslucka godispåsen finns, och när den senast delades ut.",
+ "Metatron-Matte för bok över måltider, med ett minne som inte glömmer en enda missad portion. Det du gjort och gett blir ihågkommet.",
+ "Ingenting du gjort går förlorat. Metatron-Matte har allt i sitt gyllene register, även den försenade middagen."],
+["Everything is noted. Archangel Metatron-Munch knows exactly which cupboard door the treat bag is behind, and when it was last served.",
+ "Metatron-Munch keeps a ledger of meals, with a memory that forgets not a single missed portion. What you have done and given is remembered.",
+ "Nothing you've done is lost. Metatron-Munch has it all in the golden register, including the delayed dinner."]);
+
+A("Ärkeängel Raguel-Rättvisemjau","Archangel Raguel-Fairpaw","Ärkeängel Raguel","Archangel Raguel",1,"g w f 0|bwings halo stars",
+["Rättvisa är ett känsligt ämne i hemmet. Ärkeängel Raguel-Rättvisemjau håller koll på vem som fick flest klappar.",
+ "Raguel-Rättvisemjau väger varje klapp på en osynlig våg. Harmoni uppstår när alla blir sedda, även den som sitter längst bort.",
+ "Om någon fått mer påpekar Raguel-Rättvisemjau det, högljutt. Säg till när något känns skevt. Små obalanser växer annars i tysthet."],
+["Fairness is a delicate subject at home. Archangel Raguel-Fairpaw keeps track of who got the most petting.",
+ "Raguel-Fairpaw weighs every pat on an invisible scale. Harmony arises when everyone is seen, even whoever sits farthest away.",
+ "If someone got more, Raguel-Fairpaw will point it out, loudly. Speak up when something feels lopsided. Small imbalances otherwise grow in silence."]);
+
+A("Hemvändaren","The Homecomer","Den förlorade sonen","The prodigal son",2,"o n s 0|door halo",
+["Du kommer hem, i någon mening. Det finns en plats där du får vara precis som du är.",
+ "Hemvändaren var borta hela natten och kommer nu in som om ingenting hänt. Att vända tillbaka är inget misslyckande, utan en del av rörelsen.",
+ "Dörren står öppen och inga frågor ställs. Hemvändaren äter, sträcker på sig och somnar. Du är välkommen tillbaka till det du lämnade."],
+["You are coming home, in some sense. There is a place where you may be exactly as you are.",
+ "The Homecomer was out all night and now strolls in as if nothing happened. Returning isn't failure but part of the movement.",
+ "The door stands open and no questions are asked. The Homecomer eats, stretches and falls asleep. You are welcome back to what you left."]);
+
+A("Soffängeln","The Sofa Angel","Vilans ängel","The angel of rest",2,"g s s 0|sofa halo",
+["Sätt dig ner. Soffängeln har redan reserverat din plats, och halva den är täckt av päls.",
+ "Soffängeln står för beslutet att göra ingenting, med full värdighet. Vila är ett legitimt arbete och har ett eget hörn.",
+ "Den bästa platsen är redan tagen, men en bit finns kvar vid kanten. Ta den med tacksamhet. Soffängeln delar alltid, fast ogärna."],
+["Sit down. The Sofa Angel has already reserved your spot, and half of it is covered in fur.",
+ "The Sofa Angel stands for the decision to do nothing, with full dignity. Rest is legitimate work and has a corner of its own.",
+ "The best spot is already taken, but a piece remains by the edge. Accept it gratefully. The Sofa Angel always shares, though reluctantly."]);
+
+A("Fotvärmaren","The Foot Warmer","Tröstens ängel","The angel of comfort",2,"c h s 0|blanket halo",
+["Någon värmer dig där du fryser först. Det är en liten sak, och den betyder allt.",
+ "Fotvärmaren lägger sig på fötterna och bestämmer sig för att aldrig röra sig. Omtanke kan vara tung och bestämd, och det är okej.",
+ "Du kan inte resa dig nu, för Fotvärmaren ligger på dig. Det är ett perfekt skäl att stanna lite längre. Låt värmen göra jobbet."],
+["Someone warms you where you get cold first. It is a small thing, and it means everything.",
+ "The Foot Warmer lies on your feet and resolves never to move. Care can be heavy and determined, and that's okay.",
+ "You can't get up now, because the Foot Warmer is lying on you. That is a perfect reason to stay a little longer. Let the warmth do its work."]);
+
+A("Köksängeln","The Kitchen Angel","Matens beskyddare","The patron of food",2,"o w o 0|fish halo",
+["Det finns tillräckligt. Köksängeln vet exakt var maten finns och påminner dig om att det är dags.",
+ "Köksängeln står vid skålen och förklarar den tom, fast den är full. Överflöd handlar ofta om att uppleva att det räcker.",
+ "Tacksamhet börjar där man ser det som finns. Köksängeln har hunnit äta, tacka och äta igen. Njut av det du har, gärna flera gånger."],
+["There is enough. The Kitchen Angel knows exactly where the food is and reminds you that it's time.",
+ "The Kitchen Angel stands by the bowl and declares it empty, even though it is full. Abundance is often about feeling that it's enough.",
+ "Gratitude begins where you notice what exists. The Kitchen Angel has eaten, thanked and eaten again. Enjoy what you have, preferably several times."]);
+
+A("Tvättkorgsängeln","The Laundry Basket Angel","Husets skyddshelgon","The household saint",2,"w s s 0|basket halo",
+["Gör det bekvämt där du är. Det du redan har, som en korg med nytvättat, räcker som bädd.",
+ "Tvättkorgsängeln lägger sig i det varma och nyvikta och gör anspråk på det som sitt. Gör det bästa av det som finns, utan att vänta på något bättre.",
+ "Folk ser en ostädad korg, men Tvättkorgsängeln ser en bekväm tron. Ibland räcker det att ändra hur man ser på det röriga vardagliga."],
+["Make it comfortable where you are. What you already have, such as a basket of fresh laundry, is enough of a bed.",
+ "The Laundry Basket Angel settles into the warm, freshly folded pile and claims it as its own. Make the best of what exists, without waiting for something better.",
+ "People see a messy basket, but the Laundry Basket Angel sees a comfortable throne. Sometimes it's enough to change how you view the untidy everyday."]);
+
+A("Frukostängeln","The Breakfast Angel","Morgonens budbärare","The messenger of morning",2,"o w o 0|sun halo",
+["En rutin bär dig i dag. Frukostängeln vaknar före alla, med full tilltro till att det är dags för mat.",
+ "Frukostängeln är punktlig på ett obarmhärtigt sätt. Vanor är inte tråkiga, de är en stege du slipper bygga varje morgon.",
+ "Dagen börjar, vare sig du är redo eller inte. Frukostängeln tassar över ditt bröst tills du reser dig. Sätt en liten fast punkt och bygg dagen därifrån."],
+["A routine carries you today. The Breakfast Angel wakes before everyone, with full faith that it is time for food.",
+ "The Breakfast Angel is punctual in a merciless way. Habits aren't boring, they're a ladder you don't have to build each morning.",
+ "The day begins whether you're ready or not. The Breakfast Angel pads across your chest until you rise. Set one small fixed point and build the day from there."]);
+
+A("Kuddknådaren","The Pillow Kneader","Bäddaren","The bedmaker",2,"c h s 0|cushion halo",
+["Skapa ditt eget lugn, och gör det gärna i flera omgångar. Kuddknådaren trampar tills allt känns rätt.",
+ "Kuddknådaren arbetar sig långsamt fram till den perfekta gropen. Att skapa trygghet tar tid, och det är helt i sin ordning.",
+ "Du får justera tills det känns rätt, även om det ser ut som att du inte gör något. Kuddknådaren vänder tre varv, sätter sig och suckar nöjt."],
+["Make your own calm, and feel free to do it in several rounds. The Pillow Kneader treads until everything feels right.",
+ "The Pillow Kneader works slowly toward the perfect dip. Creating security takes time, and that's entirely in order.",
+ "You may adjust until it feels right, even if it looks as though you aren't doing anything. The Pillow Kneader turns three times, settles and sighs contentedly."]);
+
+A("Gästängeln","The Guest Angel","Gästfrihetens ängel","The angel of hospitality",2,"w n s 0|halo gift",
+["Oväntad värme är på väg. Gästängeln sätter sig alltid hos den som påstår sig inte gilla katter.",
+ "Gästängeln väljer ut den som försöker ignorera den, och vinner. Du kan bli omtyckt av dem du minst väntade dig, bara genom att vara lugn.",
+ "Gästfrihet går åt båda hållen. Gästängeln tar emot besökare som om huset vore dess eget, och bjuder på sig själv. Öppna för något nytt, utan att göra stor sak av det."],
+["Unexpected warmth is on its way. The Guest Angel always sits with the person who claims not to like cats.",
+ "The Guest Angel picks whoever is trying to ignore it, and wins. You may be liked by those you least expected, simply by staying calm.",
+ "Hospitality runs both ways. The Guest Angel greets visitors as if the house were its own, and offers itself. Open up to something new, without making a fuss."]);
+
+A("Radiatorängeln","The Radiator Angel","Värmens ängel","The angel of warmth",2,"o s s 0|radiator halo",
+["Sök värmen. Radiatorängeln ligger där det är varmast och ser ut att ha löst livets frågor.",
+ "Radiatorängeln vet att vintern går över. Kalla tider är något man ligger igenom, på bästa möjliga plats och med full tillit.",
+ "Du behöver inte älska kylan, men du behöver hitta en varm punkt. Radiatorängeln har hittat sin, och lånar gärna ut en kant av den."],
+["Seek the warmth. The Radiator Angel lies where it's warmest and looks as if it has solved life's questions.",
+ "The Radiator Angel knows winter passes. Cold times are something you lie through, in the best possible spot and with complete trust.",
+ "You needn't love the cold, but you need to find a warm spot. The Radiator Angel has found its own, and gladly lends you one edge of it."]);
+
+A("Tidningsängeln","The Newspaper Angel","Läsvakten","The reading-nook guardian",2,"g n s 1|halo specs books",
+["Det du håller på med är inte det viktigaste just nu. Tidningsängeln lägger sig på det du läser.",
+ "Tidningsängeln väljer alltid sida fyra, mitt i artikeln du var mitt uppe i. En bra påminnelse om att något annat också vill ha din närvaro.",
+ "Prioritera det levande framför det tryckta. Tidningsängeln täcker texten med hela kroppen, och nyheterna klarar sig faktiskt utan dig en stund."],
+["What you're busy with isn't the most important thing right now. The Newspaper Angel lies down on whatever you're reading.",
+ "The Newspaper Angel always picks page four, right in the middle of the article you were reading. A good reminder that something else also wants your presence.",
+ "Put the living before the printed. The Newspaper Angel covers the text with its whole body, and truly, the news can manage without you for a while."]);
+
+A("Mattängeln","The Rug Angel","Enkelhetens ängel","The angel of simplicity",2,"c n s 1|halo prints",
+["Enkelt är bra. Mattängeln är nöjd med en mjuk yta och ett lugnt hörn.",
+ "Mattängeln viker upp mattans kant och somnar under den. Man behöver inte mycket för att må bra, bara rätt sorts mjukhet.",
+ "Kanske jagar du något större än du behöver. Mattängeln krafsar lite, rättar till kanten och somnar ändå. Ordningen behöver bara gälla där du ligger."],
+["Simple is good. The Rug Angel is content with a soft surface and a quiet corner.",
+ "The Rug Angel flips up the corner of the rug and falls asleep under it. You don't need much to feel good, just the right kind of softness.",
+ "Perhaps you're chasing something bigger than you need. The Rug Angel scratches a little, straightens the edge and sleeps anyway. Order only needs to apply to the spot where you lie."]);
+/* ===== Skyddsänglar 33-48: Drömängel (10) + Ljusängel (1-6 av 11) ===== */
+A("Drömspinnaren","The Dream Spinner","Drömväverskan","The dream weaver",3,"g s s 0|moon stars yarn",
+["Något vävs i det tysta. Drömspinnaren lägger små trådar mot varandra tills de blir en bild du känner igen.",
+ "Drömspinnaren spinner och drömmer om samma sak med tassarna i luften. Det du längtar efter kan behöva sova en natt till innan det tar form.",
+ "Låt idén vila. Drömspinnaren vet att det bästa vävs när ingen tittar. Se bara till att ha garnet i närheten och lyssna efter surret."],
+["Something is being woven in silence. The Dream Spinner lays small threads together until they become a picture you recognize.",
+ "The Dream Spinner purrs and dreams of the same thing, paws in the air. What you long for may need to sleep one more night before it takes shape.",
+ "Let the idea rest. The Dream Spinner knows the best things are woven when nobody's looking. Just keep the yarn nearby and listen for the hum."]);
+
+A("Tupplursängeln","The Catnap Angel","Sömnens ängel","The angel of sleep",3,"o s s 0|moon halo cushion",
+["En kort vila löser mer än tio långa tankar. Tupplursängeln somnar var som helst och vaknar nöjd.",
+ "Tupplursängeln sover i femton minuter, vaknar, sträcker sig och är en ny katt. Att pausa är att ladda om, inte att tappa tid.",
+ "Du behöver inte ligga sömnlös över frågan. Gå och lägg dig, så ordnar kudden resten. Problemet finns kvar efteråt, men det ser mindre ut."],
+["A short rest solves more than ten long thoughts. The Catnap Angel falls asleep anywhere and wakes up content.",
+ "The Catnap Angel sleeps fifteen minutes, wakes, stretches and is a new cat. Pausing is recharging, not losing time.",
+ "You needn't lie awake over the question. Go lie down and let the pillow handle the rest. The problem is still there afterward, but it looks smaller."]);
+
+A("Tre-på-natten-galoppen","The 3 A.M. Gallop","Nattens budbärare","Messenger of the night",3,"o w o 0|bolt wind stars",
+["Energin kommer plötsligt och vill ut. Klockan tre på natten är lika bra tid som någon annan.",
+ "Galoppen drar fram över möbler utan känt mål. Du behöver inte alltid ha en anledning att röra på dig, ibland räcker det att något vill ut.",
+ "Det du bär på är gammal energi som vill springa. Ge den en korridor. Tre-på-natten-galoppen ber aldrig om ursäkt och landar alltid på något mjukt."],
+["Energy arrives suddenly and demands to get out. Three in the morning is as good a time as any.",
+ "The Gallop streaks across furniture with no known destination. You don't always need a reason to move, sometimes it's enough that something wants out.",
+ "What you carry is old energy that wants to run. Give it a hallway. The 3 A.M. Gallop never apologizes and always lands on something soft."]);
+
+A("Månskensängeln","The Moonlight Angel","Nattens lyktbärare","The lantern bearer of the night",3,"w n s 1|moon stars aura",
+["Det finns ljus även i det mörka. Månskensängeln lyser mjukt över golvet, precis nog för att hitta vägen.",
+ "Månskensängeln ligger i fönstret och badar i silver. Du behöver inte se hela vägen, bara nästa steg, och månen räcker till det.",
+ "Natten är inte fiendens område. Månskensängeln har hittat sina egna stigar där, och bjuder in dig att lita på det ljus som räcker, även när det är litet."],
+["There's light even in the dark. The Moonlight Angel glows softly across the floor, just enough to find the way.",
+ "The Moonlight Angel lies in the window bathing in silver. You don't need to see the whole road, just the next step, and the moon is enough for that.",
+ "The night isn't enemy territory. The Moonlight Angel has found its own paths there, and invites you to trust the light that's enough, even when it's small."]);
+
+A("Dagdrömmaren","The Daydreamer","Fantasins ängel","The angel of imagination",3,"c d s 0|clouds stars halo",
+["Låt tankarna vandra. Dagdrömmaren stirrar ut i luften och är någon annanstans, på ett bra ställe.",
+ "Dagdrömmaren följer något osynligt med blicken. Fantasi är ingen flykt, det är övning inför det som kommer.",
+ "Du får ta en minut och bara vara i dina tankar. Dagdrömmaren tittar på taket och ser möjligheter. Titta uppåt en stund och se vad som dyker upp."],
+["Let your thoughts wander. The Daydreamer stares into the air and is somewhere else, somewhere good.",
+ "The Daydreamer follows something invisible with its eyes. Imagination isn't escape, it's rehearsal for what is coming.",
+ "You may take a minute and simply be in your thoughts. The Daydreamer looks at the ceiling and sees possibilities. Look upward for a while and see what turns up."]);
+
+A("Väggstirraren","The Wall Starer","Siaren","The seer",3,"k w f 1|aura gem stars",
+["Du ser något som andra inte ser. Väggstirraren sitter helt stilla och betraktar ingenting med stor allvarlighet.",
+ "Väggstirraren vet saker. Intuition är att lägga märke till det ingen har sagt högt, och att våga stirra tillbaka.",
+ "Det finns något där, åtminstone enligt Väggstirraren. Lita på din känsla även när andra ser en tom vägg. Kanske är du den enda som lyssnar åt rätt håll."],
+["You see something others don't. The Wall Starer sits perfectly still and regards nothing with great seriousness.",
+ "The Wall Starer knows things. Intuition is noticing what nobody said aloud, and daring to stare back.",
+ "There's something there, at least according to the Wall Starer. Trust your feeling even when others see an empty wall. Maybe you're the only one listening in the right direction."]);
+
+A("Fjärilsjägaren","The Butterfly Chaser","Drömlekens ängel","The angel of dream play",3,"o u o 0|butterfly hill stars",
+["Följ det som fladdrar förbi. Fjärilsjägaren hoppar efter något som aldrig går att fånga, och är lycklig ändå.",
+ "Fjärilsjägaren vet att poängen är jakten. Det du drömmer om behöver inte fångas, bara få dig att hoppa.",
+ "Du kanske vill äga drömmen, men Fjärilsjägaren nöjer sig med att den finns. Följ det som lockar, utan att kräva att det stannar."],
+["Follow what flutters by. The Butterfly Chaser leaps after something that can never be caught, and is happy anyway.",
+ "The Butterfly Chaser knows the point is the chase. What you dream of needn't be caught, only make you leap.",
+ "You may want to own the dream, but the Butterfly Chaser is content that it exists. Follow what beckons, without demanding that it stay."]);
+
+A("Nattseendet","Night Vision","Siaren i mörkret","The seer in the dark",3,"g w o 1|moon stars gem",
+["Du ser mer än du tror, även när det är mörkt. Nattseendet hittar vägen genom ett rum fullt av saker.",
+ "Pupillerna växer till stora, mörka månar. När ljuset tar slut finns ändå något att gå efter, och du vet vart du ska.",
+ "Mörker är inget tomrum. Nattseendet rör sig lätt över det du inte kan se, för det litar på sin känsla och sina morrhår. Du har samma utrustning."],
+["You see more than you think, even in the dark. Night Vision finds a path through a room full of things.",
+ "The pupils grow into big dark moons. When the light runs out, there's still something to go by, and you know where you're headed.",
+ "Darkness isn't emptiness. Night Vision moves lightly across what can't be seen, trusting its feel and its whiskers. You have the same equipment."]);
+
+A("Täckesängeln","The Duvet Angel","Trygghetens ängel","The angel of security",3,"o s s 0|blanket moon halo",
+["Krypa ner en stund. Täckesängeln ligger under täcket och har bestämt att världen kan vänta.",
+ "Täckesängeln är en puckel med öron. Att dra sig tillbaka ett tag är inget nederlag, det är att ge sig själv en mjuk landning.",
+ "Ibland är det klokaste du kan göra att försvinna under täcket en liten stund. Täckesängeln kommer fram när den är klar, och inte en minut tidigare."],
+["Crawl in for a while. The Duvet Angel lies under the covers and has decided that the world can wait.",
+ "The Duvet Angel is a lump with ears. Withdrawing for a while isn't defeat, it's giving yourself a soft landing.",
+ "Sometimes the wisest thing is to vanish under the covers for a little while. The Duvet Angel comes out when it's ready, and not a minute earlier."]);
+
+A("Drömtassen","The Dream Paws","Drömtydaren","The dream interpreter",3,"c h s 0|moon stars cushion",
+["Det som rör sig under ytan försöker säga något. Drömtassen rycker i sömnen och är mitt i en storslagen jakt.",
+ "Drömtassen jagar något stort medan kroppen ligger stilla. Det du bär inom dig rör sig också, och det är bra.",
+ "Din inre värld är i full aktivitet, även om du ser ut att göra ingenting. Drömtassen muttrar, sparkar och vaknar glad. Det pågår mer än du hinner se."],
+["What stirs beneath the surface is trying to say something. The Dream Paws twitch in sleep, in the middle of a magnificent hunt.",
+ "The Dream Paws chase something big while the body lies still. What you carry inside is moving too, and that's a good thing.",
+ "Your inner world is fully active, even if you look like you're doing nothing. The Dream Paws mutter, kick and wake up happy. More is happening than you can see."]);
+
+A("Solfläcksängeln","The Sunspot Angel","Solskenets ängel","The angel of sunshine",4,"o h s 1|sun halo",
+["Ljuset finns där, på golvet, alldeles bredvid dig. Solfläcksängeln följer det över rummet hela eftermiddagen.",
+ "Solfläcksängeln flyttar sig tio centimeter i taget för att stanna i ljuset. Håll dig nära det som värmer, och följ efter när det flyttar sig.",
+ "Glädje är ofta en fläck sol på golvet. Den vandrar, försvinner och kommer tillbaka. Solfläcksängeln lägger sig i den utan att ta den för given."],
+["The light is there, on the floor, right next to you. The Sunspot Angel follows it across the room all afternoon.",
+ "The Sunspot Angel moves ten centimeters at a time to stay in the light. Stay close to what warms you, and follow it when it moves.",
+ "Joy is often a patch of sun on the floor. It wanders, it vanishes, it returns. The Sunspot Angel lies in it, without taking it for granted."]);
+
+A("Långsamma Blinkningen","The Slow Blink","Förtroendets ängel","The angel of trust",4,"w h s 0|hearts halo",
+["Någon litar på dig. En långsam blinkning från andra sidan rummet är det finaste en katt kan säga.",
+ "Långsamma Blinkningen betyder: jag känner mig trygg här. Svara med samma ögonlock och se hela rummet mjukna.",
+ "Förtroende byggs i små, långsamma gester, inte i stora ord. Blinka långsamt mot någon du tycker om i dag. Den förstår, även om den inte säger något tillbaka."],
+["Someone trusts you. A slow blink from across the room is the nicest thing a cat can say.",
+ "The Slow Blink means: I feel safe here. Answer with the same eyelids and watch the whole room soften.",
+ "Trust is built through small, slow gestures, not big words. Blink slowly at someone you like today. They'll understand, even if they say nothing back."]);
+
+A("Lekängeln","The Play Angel","Glädjens ängel","The angel of joy",4,"o w o 0|feather halo stars",
+["Lek. Det är en hel plan i sig. Lekängeln jagar en fjäder i en timme och behöver ingen annan anledning.",
+ "Lekängeln vet att allvaret kan vänta. Glädje är ingen belöning efter jobbet, den är bränslet till det.",
+ "Du får göra något bara för att det är kul. Lekängeln gör sitt bästa hopp för publiken, och publiken är en kartong. Det räcker alldeles utmärkt."],
+["Play. It's an entire plan in itself. The Play Angel chases a feather for an hour and needs no other reason.",
+ "The Play Angel knows seriousness can wait. Joy isn't a reward after work, it's the fuel for it.",
+ "You may do something simply because it's fun. The Play Angel performs its best leap for the audience, and the audience is a box. That's perfectly sufficient."]);
+
+A("Gryningsängeln","The Dawn Angel","Gryningens ängel","The angel of dawn",4,"o w s 0|sun hill halo",
+["En ny dag börjar, och den är oskriven. Gryningsängeln står vid fönstret och hälsar morgonen med mjuka läten.",
+ "Gryningsängeln ser första ljuset och blir glad. Varje morgon är en chans att göra något lite annorlunda.",
+ "Det som kändes tungt i går är lättare att bära i dag. Gryningsängeln vet inte varför, men sitter kvar och tittar på himlen. Gör som den."],
+["A new day begins, and it's unwritten. The Dawn Angel stands at the window and greets the morning with soft sounds.",
+ "The Dawn Angel sees the first light and rejoices. Every morning is a chance to do something slightly differently.",
+ "What felt heavy yesterday is easier to carry today. The Dawn Angel has no idea why, but sits and watches the sky anyway. Do as it does."]);
+
+A("Ljuspunkten","The Light Dot","Ljusets budbärare","Messenger of light",4,"o u o 0|dot stars",
+["En liten ljuspunkt rör sig över väggen och du kan inte låta bli. Följ den, men räkna inte med att komma fram.",
+ "Ljuspunkten leder dig runt i rummet utan att någonsin låta sig fångas. Gläd dig åt rörelsen, för målet är ändå en vägg.",
+ "Vissa saker i livet är roliga just för att de är omöjliga att få tag på. Ljuspunkten lär dig jaga utan att bli besviken, och sedan vila nöjd."],
+["A little light moves across the wall and you can't help yourself. Follow it, but don't expect to arrive.",
+ "The Light Dot leads you around the room without ever letting itself be caught. Enjoy the movement, since the destination is a wall anyway.",
+ "Some things in life are fun precisely because they're impossible to catch. The Light Dot teaches you to chase without disappointment, and then to rest content."]);
+
+A("Buntängeln","The Head-Bunt Angel","Tacksamhetens ängel","The angel of gratitude",4,"w h s 0|hearts halo",
+["Någon vill visa att du betyder något. Buntängeln trycker pannan mot din hand som om den ville skriva en hälsning på dig.",
+ "Buntängeln märker dig med sin doft och säger därmed: du är min. Tacksamhet uttrycks bäst när man faktiskt kommer nära.",
+ "Säg tack med kroppen, inte bara med orden. Buntängeln knuffar mot din haka och går sedan iväg som om inget hänt. Visa uppskattning utan att krångla till det."],
+["Someone wants to show you matter. The Head-Bunt Angel presses its forehead against your hand as if writing a greeting on you.",
+ "The Head-Bunt Angel marks you with its scent and thereby says: you are mine. Gratitude is best expressed by actually coming close.",
+ "Say thank you with your body, not just words. The Head-Bunt Angel nudges your chin and then strolls off as if nothing happened. Show appreciation without making it complicated."]);
+/* ===== Skyddsänglar 49-64: Ljusängel (7-11) + Lyckoängel (11) ===== */
+A("Hoppängeln","The Leap Angel","Trons ängel","The angel of faith",4,"o w o 0|wings clouds stars",
+["Det är dags att hoppa. Hoppängeln böjer knäna, vickar lite med rumpan och gör det, utan att veta var den landar.",
+ "Hoppängeln mäter avståndet med ögonen, vickar och sätter av. Ett nytt avstamp kräver ingen full säkerhet, bara lite vilja.",
+ "Du står på kanten av något nytt. Hoppängeln lovar ingen mjuk landning, men den är bra på att landa på fötterna, och det är du också."],
+["It's time to leap. The Leap Angel bends its knees, wiggles its rear a little and does it, without knowing where it'll land.",
+ "The Leap Angel measures the distance with its eyes, wiggles and takes off. A fresh start doesn't require full certainty, only a little willpower.",
+ "You stand on the edge of something new. The Leap Angel doesn't promise a soft landing, but it's good at landing on its feet, and so are you."]);
+
+A("Prismaängeln","The Prism Angel","Hoppets ängel","The angel of hope",4,"w w o 0|rays stars halo",
+["Ljuset bryts i färger på väggen och allt ser plötsligt annorlunda ut. Prismaängeln ligger kvar och njuter av färgspelet.",
+ "Prismaängeln sitter vid kristallen i fönstret och ser regnbågen vandra. Hopp är att veta att det bara behövs en vinkel till.",
+ "Samma ljus kan bli sju färger om man tittar rätt. Prismaängeln vrider på huvudet, och se: det som var grått är nu rött, orange och gult."],
+["The light breaks into colors on the wall and everything suddenly looks different. The Prism Angel lies there, enjoying the display.",
+ "The Prism Angel sits by the crystal in the window and watches the rainbow wander. Hope is knowing that all it takes is one more angle.",
+ "The same light can become seven colors if you look right. The Prism Angel turns its head, and behold: what was gray is now red, orange and yellow."]);
+
+A("Gnistängeln","The Spark Angel","Inspirationens ängel","The angel of inspiration",4,"k w o 1|spark rays",
+["En idé gnistrar till just när du kliar den bakom örat. Gnistängeln är full av statisk elektricitet och goda tankar.",
+ "Gnistängeln knastrar när den klappas i mörkret. Inspiration uppstår ofta i friktionen mellan två saker som annars aldrig möts.",
+ "Håll fast vid det som fick det att spraka till. Gnistängeln har ingen plan, bara en vana att tändas när något gnids rätt."],
+["An idea sparks, just as you scratch it behind the ear. The Spark Angel is full of static electricity and good thoughts.",
+ "The Spark Angel crackles when petted in the dark. Inspiration often arises in the friction between two things that otherwise never meet.",
+ "Hold on to whatever made it spark. The Spark Angel has no plan, only a habit of lighting up when something is rubbed just right."]);
+
+A("Kvitträngeln","The Chatter Angel","Skrattets ängel","The angel of laughter",4,"o u o 0|bird halo stars",
+["Någon skrattar åt det som är löjligt, och det är en välsignelse. Kvitträngeln gör små smackljud åt en fågel utom räckhåll.",
+ "Kvitträngeln kvittrar med hela käken åt fönsterbrädan. Att ta sig själv på lagom allvar är en gåva man kan ge sig själv.",
+ "Du får le åt din längtan. Kvitträngeln ser fågeln, når den inte och är lycklig ändå. Skratta åt det omöjliga och njut av utsikten."],
+["Someone laughs at what's ridiculous, and that is a blessing. The Chatter Angel makes tiny smacking sounds at a bird out of reach.",
+ "The Chatter Angel chatters with its whole jaw at the windowsill. Taking yourself only seriously enough is a gift you can give yourself.",
+ "You may smile at your longing. The Chatter Angel can see the bird, can't reach it and is happy anyway. Laugh at the impossible and enjoy the view."]);
+
+A("Lampskensängeln","The Lamplight Angel","Tröstens ljus","The light of comfort",4,"c n s 1|candle halo",
+["Tänd en liten lampa i ditt eget rum. Lampskensängeln ligger i skenet och påminner dig om att du själv kan skapa kvällsljuset.",
+ "Lampskensängeln sitter under läslampan som om den hade betalat för den. Ge dig själv något varmt att samlas kring.",
+ "Små ljus räcker långt. Lampskensängeln är nöjd med en ring av ljus på bordet och en människa att titta på i den. Skapa din egen lilla ring."],
+["Light a small lamp in your own room. The Lamplight Angel lies in the glow and reminds you that you can create the evening light yourself.",
+ "The Lamplight Angel sits under the reading lamp as if it had paid for it. Give yourself something warm to gather around.",
+ "Small lights go a long way. The Lamplight Angel is content with a circle of light on the table and one person to look at in it. Create your own little circle."]);
+
+A("Burköppnaren","The Jar Opener","Mirakelverkaren","The miracle worker",5,"o w o 0|jar halo stars",
+["Du är mäktigare än du tror. I katternas värld är du den som öppnar burken, och det är ett heligt uppdrag.",
+ "Burköppnaren är den som får det goda att hända. Du bär en roll där andra räknar med dig, och den kan vara en glädje, inte bara en plikt.",
+ "Var stolt över att vara den som hjälper. Men även Burköppnaren får äta, sitta ner och vara tacksam. Ta emot en bunt som betalning och fortsätt i lugn takt."],
+["You're more powerful than you think. In the cats' world you are the one who opens the jar, and that is a sacred task.",
+ "The Jar Opener is the being who makes good things happen. You carry a role others count on, and it can be a joy, not just a duty.",
+ "Be proud of being the one who helps. But even the Jar Opener may eat, sit down and be grateful. Accept a head-bunt as payment and continue at a calm pace."]);
+
+A("Skålängeln","The Bowl Angel","Överflödets horn","The horn of plenty",5,"g w o 0|bowl halo",
+["Mer finns att få, om du ber. Skålängeln står vid sin tomma skål och tittar på dig tills den fylls.",
+ "Skålängeln kallar skålen tom fast det ligger tre korn kvar. Be om det du behöver, utan att skämmas för att det syns att du vill ha mer.",
+ "Överflöd kommer ofta till den som säger vad den vill ha. Skålängeln ber vänligt, tydligt och upprepade gånger. Du får gärna vara mindre ihärdig, men fråga."],
+["More is available, if you ask. The Bowl Angel stands by its empty bowl and looks at you until it fills.",
+ "The Bowl Angel calls the bowl empty though three pieces remain. Ask for what you need, without shame that it shows you want more.",
+ "Abundance often comes to those who say what they want. The Bowl Angel asks kindly, clearly and repeatedly. You may be less persistent, but do ask."]);
+
+A("Tonfiskängeln","The Tuna Angel","Belöningens ängel","The angel of reward",5,"o h o 0|can halo stars",
+["Du har förtjänat något gott. Tonfiskängeln dyker upp när du gjort ett bra jobb, eller när en burk smäller i skafferiet.",
+ "Tonfiskängeln har ett sjätte sinne för burklock. Unna dig en belöning för det du klarat, utan att vänta på tillåtelse.",
+ "Den som arbetat får äta. Tonfiskängeln vet att firande inte behöver vara stort, bara ske. Fira lite, strax, innan det blir kallt."],
+["You've earned something good. The Tuna Angel appears when you've done a good job, or when a can lid pops in the pantry.",
+ "The Tuna Angel has a sixth sense for can lids. Treat yourself to a reward for what you've handled, without waiting for permission.",
+ "Whoever has worked may eat. The Tuna Angel knows a celebration needn't be big, only happen. Celebrate a little, soon, before it gets cold."]);
+
+A("Presentängeln","The Gift Angel","Gåvornas ängel","The angel of gifts",5,"o w o 0|mouse stars halo",
+["Någon vill ge dig något, och det kan komma som en överraskning vid dörren. Presentängeln lägger en leksaksmus vid din fot mitt i natten.",
+ "Presentängeln ger det bästa den har och ser stolt ut. Gåvor handlar inte om prislappen utan om tanken, och att den kommer på morgonen.",
+ "Ta emot det som ges, även när det är lite krångligt. Presentängeln har burit hem det med hela själen. Visa tacksamhet och undvik att fråga var den fått det ifrån."],
+["Someone wants to give you something, and it may arrive as a surprise by the door. The Gift Angel drops a toy mouse at your foot in the middle of the night.",
+ "The Gift Angel gives the best it has, and looks proud. Gifts aren't about the price tag but the thought, and that it arrives in the morning.",
+ "Accept what's given, even when it's a bit awkward. The Gift Angel carried it home with its whole soul. Show gratitude, and avoid asking where it came from."]);
+
+A("Skattletaren","The Treasure Hunter","Skattjägaren","The treasure hunter",5,"g w o 0|key stars",
+["Något du tappat bort ligger under soffan. Skattletaren har redan hittat det, tillsammans med tre hårband och en gammal leksaksmus.",
+ "Skattletaren sticker in tassen där ingen annan vågar leta. Det du söker finns ofta på ett ställe du aldrig tänkt kolla.",
+ "Gräv lite djupare, men var beredd på damm. Skattletaren drar fram saker du glömt att du hade, och varje fynd är litet och dyrbart. Leta efter nyckeln där du minst väntar dig den."],
+["Something you've lost is under the sofa. The Treasure Hunter has already found it, along with three hair ties and an old toy mouse.",
+ "The Treasure Hunter sticks a paw where no one else dares look. What you're seeking is often in a place you never thought to check.",
+ "Dig a little deeper, but be prepared for dust. The Treasure Hunter pulls out things you forgot you had, and each find is small and precious. Look for the key where you least expect it."]);
+
+A("Tippängeln","The Knock-It-Off Angel","Släpp-taget-ängeln","The angel of letting go",5,"g n s 0|halo drops",
+["Släpp det du håller så hårt. Tippängeln knuffar ett glas över bordskanten och ser det falla med stor vetenskaplig nyfikenhet.",
+ "Tippängeln vet att saker faller, och att det är okej. Att släppa taget är inte att förlora, utan att göra plats för något nytt i handen.",
+ "Det som står på kanten får falla. Tippängeln ser noga efter, helt utan skuld. Du får släppa något i dag, och göra det som om det vore ett litet experiment."],
+["Let go of what you're gripping so tightly. The Knock-It-Off Angel nudges a glass over the table's edge and watches it fall with great scientific curiosity.",
+ "The Knock-It-Off Angel knows things fall, and that's okay. Letting go isn't losing, but making room for something new in your hand.",
+ "What stands on the edge may fall. The Knock-It-Off Angel watches closely, completely without guilt. You may release something today, as if it were a little experiment."]);
+
+A("Överraskaren","The Surprise Angel","Slumpens ängel","The angel of chance",5,"o w o 1|stars bolt",
+["Något oväntat är på gång, och det är bra. Överraskaren hoppar ur en papperspåse, helt utan förvarning.",
+ "Överraskaren väntar bakom hörnet med darrande svans. Det oplanerade rymmer ofta det roligaste, bara du håller dig lite lekfull.",
+ "Du kanske har planerat varje steg, men Överraskaren har andra idéer. Ta emot det som hoppar ur påsen. Oväntad glädje är gratis tur."],
+["Something unexpected is brewing, and it's good. The Surprise Angel springs out of a paper bag, entirely without warning.",
+ "The Surprise Angel waits around the corner, tail quivering. The unplanned often holds the most fun, as long as you stay a little playful.",
+ "You may have planned every step, but the Surprise Angel has other ideas. Welcome what leaps out of the bag. Unexpected joy is free luck."]);
+
+A("Mjölkängeln","The Milk Angel","Mildhetens ängel","The angel of gentleness",5,"w h s 0|saucer halo",
+["Njut av något enkelt och sött. Mjölkängeln slickar sig om munnen och ser mycket nöjd ut med dagen.",
+ "Mjölkängeln lapar långsamt och bryr sig inte om vem som tittar. Det finns glädje i det som bara är gott, utan att vara nyttigt eller klokt.",
+ "Du får njuta utan anledning. Mjölkängeln lämnar en liten vit prick på nosen och går vidare. Låt dagens lilla njutning vara just det, liten och hel."],
+["Enjoy something simple and sweet. The Milk Angel licks its lips and looks very pleased with the day.",
+ "The Milk Angel laps slowly and doesn't care who's watching. There's joy in what is merely good, without being wise or useful.",
+ "You are allowed to enjoy without a reason. The Milk Angel leaves a tiny white dot on its nose and moves on. Let today's small pleasure be just that, small and complete."]);
+
+A("Dörröppnaren","The Door Opener","Möjligheternas ängel","The angel of opportunity",5,"g w o 0|door halo stars",
+["En dörr går att öppna, om du tar i. Dörröppnaren hänger på handtaget tills det ger med sig.",
+ "Dörröppnaren provar samma dörr trettio gånger tills den ger efter. Möjligheter dyker ofta upp för den som envist prövar handtaget.",
+ "Kanske är dörren bara långsammare än du. Dörröppnaren vet att den går upp förr eller senare, och att den som är redo hinner in först."],
+["A door can be opened if you pull. The Door Opener hangs on the handle until it gives.",
+ "The Door Opener tries the same door thirty times until it yields. Opportunities often appear for whoever stubbornly tests the handle.",
+ "Perhaps the door is just slower than you are. The Door Opener knows it will open sooner or later, and that whoever is ready gets in first."]);
+
+A("Lyckokatten","The Lucky Cat","Den vinkande lyckokatten","The waving lucky cat",5,"w h s 0|stars gift halo",
+["Lyckan vinkar åt dig. Lyckokatten lyfter en tass som om den hälsade på framtiden.",
+ "Lyckokatten sitter stilla och vinkar, och det räcker för att dra till sig goda saker. Lite tålamod och ett leende kan göra mer än stor planering.",
+ "Lycka är ofta att vara på rätt ställe med öppen tass. Lyckokatten gör inget särskilt, den bara är där, vänlig och tydlig. Gör likadant, så får du se."],
+["Luck is waving at you. The Lucky Cat lifts a paw as if greeting the future.",
+ "The Lucky Cat sits still and waves, and that's enough to attract good things. A little patience and a smile can do more than elaborate planning.",
+ "Luck is often being in the right place with an open paw. The Lucky Cat does nothing special, it simply is there, friendly and clear. Do the same and see."]);
+
+A("Klöverkatten","The Clover Cat","Fyrklöverns finnare","The four-leaf clover finder",5,"o h s 0|leaf stars hill",
+["Lite tur ligger i gräset. Klöverkatten lägger sig i det gröna och råkar ligga precis där fyrklövern växer.",
+ "Klöverkatten letar inte efter lycka, den ligger bara i gräset och trivs. Tur hittar ofta den som stannar upp och tittar ner.",
+ "Du behöver inte rusa efter turen. Klöverkatten tuggar på ett grässtrå, och bredvid finns fyra små blad. Sätt dig ner, andas och titta dig omkring."],
+["A bit of luck lies in the grass. The Clover Cat lies down in the green and happens to be right where the four-leaf clover grows.",
+ "The Clover Cat isn't looking for luck, it simply lies in the grass enjoying itself. Luck often finds whoever pauses and looks down.",
+ "You needn't rush after luck. The Clover Cat chews a blade of grass, and beside it are four small leaves. Sit down, breathe, look around."]);
+/* ===== Vägledare 1-16: Andlig guide (11) + Förfader (1-5 av 10) ===== */
+B("Spinnguiden","The Purr Guide","Meditationsläraren","The meditation teacher",0,"o h s 0|aura lotus",
+["Andas lugnt och lyssna på vibrationen. Spinnguiden fyller rummet med ett lågt surr som säger att allt är i sin ordning.",
+ "Spinnguiden spinner när den är glad, men också när den behöver lugn. Välj tålamod och låt ett jämnt surr göra jobbet i bröstet.",
+ "Du behöver inte lösa det i dag. Lägg handen på något varmt som spinner och känn hur takten smittar. Lugn är något man delar, inte något man hittar på egen hand."],
+["Breathe calmly and listen to the vibration. The Purr Guide fills the room with a low hum that says everything is in order.",
+ "The Purr Guide purrs when happy, but also when it needs calm. Choose patience and let an even hum do the work in your chest.",
+ "You don't have to solve it today. Place a hand on something warm that purrs and feel the rhythm spread. Calm is something shared, not something you find alone."]);
+
+B("Limpguiden","The Loaf Guide","Meditationsmästaren","The meditation master",0,"c s s 0|cushion halo",
+["Dra in tassarna och bli en limpa. Limpguiden sitter helt stilla och är hel i sig själv.",
+ "Limpguiden har alla fyra tassar gömda och ingenting att bevisa. Att vara samlad är att vara närvarande, utan att sträcka sig efter något.",
+ "Du behöver inte sträcka dig, räcka till eller förklara dig. Limpguiden sitter kompakt, med halvslutna ögon, och är fullständigt nöjd. Samla ihop dig och var hel en stund."],
+["Tuck in your paws and become a loaf. The Loaf Guide sits perfectly still and is whole in itself.",
+ "The Loaf Guide has all four paws hidden and nothing to prove. Being collected is being present, without reaching for anything.",
+ "You don't have to stretch, reach or explain yourself. The Loaf Guide sits compact, eyes half closed, entirely content. Gather yourself in and be whole for a while."]);
+
+B("Den Tysta Guiden","The Silent Guide","Tystnadens lärare","The teacher of silence",0,"k n f 0|moon aura",
+["Svaret kommer utan ord. Den Tysta Guiden sitter bredvid dig och säger ingenting, vilket är mer än tillräckligt.",
+ "Den Tysta Guiden vet att ibland behövs bara närvaro. Sluta fylla tystnaden. Den innehåller redan det du letar efter.",
+ "Du har frågat så många gånger att svaret behöver plats. Den Tysta Guiden stannar och väntar tills du slutat prata, och tittar sedan förstående åt ett annat håll."],
+["The answer comes without words. The Silent Guide sits beside you and says nothing, which is more than enough.",
+ "The Silent Guide knows that sometimes only presence is needed. Stop filling the silence. It already holds what you are looking for.",
+ "You've asked so many times that the answer needs room. The Silent Guide stays and waits until you stop talking, then looks understandingly in another direction."]);
+
+B("Blicken","The Stare","Den allseende blicken","The all-seeing eye",0,"g w f 1|gem aura",
+["Någon ser dig, på riktigt. Blicken sitter på andra sidan rummet och väntar, utan att blinka, på att du ska göra det du skjuter upp.",
+ "Blicken säger inget, men kräver handling. Du vet redan vad du undviker, och Blicken vet att du vet.",
+ "Du kan skjuta upp saker i nästan en timme, men Blicken är tålmodig. Ta det lilla första steget nu, så ser du hur hela rummet slappnar av och Blicken blir en vanlig katt igen."],
+["Someone sees you, truly. The Stare sits across the room and waits, unblinking, for you to do what you've been putting off.",
+ "The Stare says nothing, but demands action. You already know what you're avoiding, and the Stare knows that you know.",
+ "You can procrastinate for nearly an hour, but the Stare is patient. Take the small first step now and watch the whole room relax as the Stare becomes an ordinary cat again."]);
+
+B("Tassläsaren","The Paw Reader","Handläsaren","The palm reader",0,"o w f 1|stars gem",
+["Din framtid ligger i din hand, och Tassläsaren studerar den med stort allvar. Tyvärr kan den bara läsa av hur varm du är.",
+ "Tassläsaren följer linjerna med en ofattbart mjuk tass. Det den berättar är att du är lugnare än du tror, och att din hand är en fin plats att ligga på.",
+ "Ingen kan läsa framtiden i din hand, men Tassläsaren försöker. Ta emot omtanken i det, och kom ihåg att det är du som ritar linjerna varje dag."],
+["Your future is in your hand, and the Paw Reader studies it with great seriousness. Unfortunately it can only read how warm you are.",
+ "The Paw Reader follows the lines with an incredibly soft paw. What it tells you is that you're calmer than you think, and that your hand is a nice place to lie.",
+ "No one can read the future in your hand, but the Paw Reader tries. Accept the care in that, and remember you draw the lines yourself every day."]);
+
+B("Skrivbordsguiden","The Desk Guide","Prioritetsläraren","The teacher of priorities",0,"c n s 1|specs scroll",
+["Det du håller på med kan vänta en minut. Skrivbordsguiden sätter sig på tangentbordet och avgör vad som egentligen är viktigt.",
+ "Skrivbordsguiden skriver sitt eget mejl, som består av tjugo bokstäver i rad. Prioritera det som går att klappa, och lämna resten till senare.",
+ "Skärmen lyser, men det gör Skrivbordsguiden också. Ta en paus, klappa den, och ta sedan reda på vad du egentligen ville skriva."],
+["What you're working on can wait a minute. The Desk Guide sits on the keyboard and decides what is actually important.",
+ "The Desk Guide writes its own email, consisting of twenty letters in a row. Prioritize what can be petted, and leave the rest for later.",
+ "The screen glows, but so does the Desk Guide. Take a break, pet it, and then work out what you really meant to write."]);
+
+B("Tankeläsaren","The Mind Reader","Medkänslans guide","The guide of compassion",0,"w n s 0|hearts aura",
+["Någon förstår hur du mår utan att du säger det. Tankeläsaren dyker upp precis när du behöver sällskap.",
+ "Tankeläsaren kommer fram när du är ledsen och lägger sig där det behövs. Medkänsla kräver inga ord, bara en varm plats på rätt ställe.",
+ "Du är mer läsbar än du tror, och det är något gott. Tankeläsaren ser dig och stannar kvar. Låt någon vara nära när du inte kan förklara."],
+["Someone understands how you feel without you saying it. The Mind Reader appears just when you need company.",
+ "The Mind Reader comes forward when you're sad and lies down where it's needed. Compassion needs no words, only a warm spot in the right place.",
+ "You're more readable than you think, and that's a good thing. The Mind Reader sees you and stays. Let someone be close when you can't explain."]);
+
+B("Trösteguiden","The Comfort Guide","Tröstaren","The consoler",0,"o s s 0|yarn hearts",
+["Ett litet gensvar kan vara allt som behövs. Trösteguiden kommer med sin finaste leksak och lägger den i ditt knä.",
+ "Trösteguiden vet inte vad som är fel, men den vet att något är tungt. Den lämnar en gummiboll och väntar. Ibland räcker det att få något litet att hålla i.",
+ "Du får bli tröstad på ett lite krångligt sätt. Trösteguiden lyfter bollen, tappar den och tittar sedan på dig. Skratta om du kan, och ta emot omtanken ändå."],
+["A small response can be all that's needed. The Comfort Guide arrives with its finest toy and lays it in your lap.",
+ "The Comfort Guide doesn't know what's wrong, but knows something is heavy. It leaves a rubber ball and waits. Sometimes a small object to hold is enough.",
+ "You may be comforted in a slightly awkward way. The Comfort Guide lifts the ball, drops it and then looks at you. Laugh if you can, and accept the care regardless."]);
+
+B("Mantraguiden","The Mantra Guide","Mantraläraren","The mantra teacher",0,"g h o 0|aura stars",
+["Upprepa det som bär dig. Mantraguiden säger samma sak femtio gånger i trappan och tror verkligen på det.",
+ "Mantraguiden vet att ett ord som upprepas blir en vana, och en vana blir en väg. Välj ett vänligt ord och säg det tills det stämmer.",
+ "Mjau, mjau, mjau. Det betyder lite olika saker, men alltid: jag finns. Hitta ditt eget korta mantra och säg det, även när ingen svarar. Någon lyssnar alltid, åtminstone Mantraguiden."],
+["Repeat what carries you. The Mantra Guide says the same thing fifty times on the stairs and truly believes it.",
+ "The Mantra Guide knows a word repeated becomes a habit, and a habit becomes a path. Choose a kind word and say it until it fits.",
+ "Meow, meow, meow. It means slightly different things, but always: I'm here. Find your own short mantra and say it, even when nobody answers. Someone is always listening, at least the Mantra Guide."]);
+
+B("Vänteguiden","The Waiting Guide","Tålamodets lärare","The teacher of patience",0,"c w f 0|door halo",
+["Vänta lite till. Vänteguiden sitter vid dörren och vet att det som kommer är värt den tid det tar.",
+ "Vänteguiden har suttit där i en timme och skulle kunna sitta en till. Tålamod är inte att göra ingenting, utan att lita på att något händer.",
+ "Det du väntar på kommer i sin egen takt. Vänteguiden slappnar av medan den väntar i stället för att spänna sig, och sparar kraften till rätt ögonblick. Vila medan du väntar."],
+["Wait a little longer. The Waiting Guide sits by the door and knows that what's coming is worth the time it takes.",
+ "The Waiting Guide has sat there for an hour, and could sit for another. Patience isn't doing nothing, but trusting that something is happening.",
+ "What you're waiting for arrives at its own pace. The Waiting Guide relaxes while waiting instead of tensing up, saving its strength for the right moment. Rest while you wait."]);
+
+B("Inre Katten","The Inner Cat","Det inre barnet","The inner child",0,"o w s 1|aura stars",
+["Lyssna på din inre katt. Den vet vad den vill, när den vill det, och har inga problem med att säga det.",
+ "Din inre katt vill sträcka ut sig, jaga ljus och sova i solen. Det är inget slöseri, utan en påminnelse om vad som får dig att leva.",
+ "Du har bett om lov så länge att du glömt att du får bestämma. Din inre katt har aldrig frågat. Lyssna på den, åtminstone en liten stund, och gör det som känns rätt."],
+["Listen to your inner cat. It knows what it wants, when it wants it, and has no trouble saying so.",
+ "Your inner cat wants to stretch, chase light and sleep in the sun. That isn't waste, but a reminder of what makes you feel alive.",
+ "You've asked permission for so long that you forgot you're allowed to decide. Your inner cat has never asked. Listen to it, at least for a little while, and do what feels right."]);
+
+B("Förfaderskatten","The Ancestor Cat","Anfadern","The ancestor",1,"c n s 0|aura clouds halo",
+["Visdom kommer från de katter som kom före dig. Förfaderskatten betraktar dig från ett gammalt fotografi och nickar långsamt.",
+ "Förfaderskatten har sett allt förut, från samma fönsterbräda. Det du går igenom har andra gått igenom, och de klarade det med värdighet och snacks.",
+ "Du bär på generationer av kattvisdom: landa på fötterna, sov när du kan och ät när det bjuds. Förfaderskatten ber dig använda alla tre, utan att be om ursäkt."],
+["Wisdom comes from the cats who came before you. The Ancestor Cat regards you from an old photograph and nods slowly.",
+ "The Ancestor Cat has seen it all before, from the same windowsill. What you're going through others have been through, and they managed with dignity and snacks.",
+ "You carry generations of cat wisdom: land on your feet, sleep when you can and eat when offered. The Ancestor Cat asks you to use all three, without apologizing."]);
+
+B("Pyramidkatten","The Pyramid Cat","Tempelkatten","The temple cat",1,"k n f 0|pyramid halo gem",
+["Du är hedrad, även när du inte märker det. Pyramidkatten sitter på sin sockel, vördad i tusentals år och fortfarande inte imponerad.",
+ "Pyramidkatten har blivit dyrkad förr och vet att det kan bli lite väl mycket. Värdighet är att ta emot respekt utan att kräva den.",
+ "Du bär ett eget slags helighet, även i morgonrock. Pyramidkatten sitter stilla och väntar på att världen ska hinna ikapp, vilket den brukar göra, med en gåva."],
+["You are honored, even when you don't notice. The Pyramid Cat sits on its pedestal, revered for thousands of years and still not impressed.",
+ "The Pyramid Cat has been worshipped before, and knows it can be a bit much. Dignity is receiving respect without demanding it.",
+ "You carry your own kind of sacredness, even in a bathrobe. The Pyramid Cat sits still and waits for the world to catch up, which it usually does, bearing a gift."]);
+
+B("Skeppskatten","The Ship's Cat","Sjömannens följeslagare","The sailor's companion",1,"g w s 0|waves compass",
+["Du kan hitta riktning, även när det gungar. Skeppskatten håller balansen på ett rullande däck utan att tappa värdigheten.",
+ "Skeppskatten har seglat över hav och bryr sig mest om var tonfisken förvaras. Med en fast punkt hittar du hem, vart du än är på väg.",
+ "Allt gungar, men Skeppskatten står stadigt på fyra tassar. Hitta din kompass: en vana, en människa, en bra plats. Lita på den och fortsätt utan att se hela kartan."],
+["You can find direction even when things rock. The Ship's Cat keeps its balance on a rolling deck without losing dignity.",
+ "The Ship's Cat has sailed across oceans and mostly cares where the tuna is kept. With one fixed point you find home, wherever you're headed.",
+ "Everything rocks, but the Ship's Cat stands steady on four paws. Find your compass: a habit, a person, a good spot. Trust it and keep going without seeing the whole map."]);
+
+B("Ladugårdskatten","The Barn Cat","Gårdens vaktare","The farm's guardian",1,"o n s 0|hay sun",
+["Gör ditt jobb utan att göra väsen av det. Ladugårdskatten rensar ladan i det tysta och får ingen medalj.",
+ "Ladugårdskatten gör nytta varje natt och sover i höet om dagarna. Det mesta som betyder något sker utan publik.",
+ "Du behöver inte synas för att vara viktig. Ladugårdskatten bryr sig inte om applåder, bara om att ladan är i ordning och höet mjukt. Gör det som behövs och vila sedan ordentligt."],
+["Do your job without making a fuss. The Barn Cat clears the barn in silence and gets no medal.",
+ "The Barn Cat does its work every night and sleeps in the hay by day. Most of what matters happens without an audience.",
+ "You don't need to be seen to be important. The Barn Cat doesn't care about applause, only that the barn is in order and the hay is soft. Do what's needed, then rest properly."]);
+
+B("Klosterkatten","The Monastery Cat","Munkens följeslagare","The monk's companion",1,"w s s 0|arch book",
+["Studera i lugn och ro. Klosterkatten ligger på en uråldrig bok medan någon annan sliter med bokstäverna.",
+ "Klosterkatten har sällskap av en munk och en mus. Båda är viktiga, och bara den ena är en uppgift. Fördjupning kräver tid och ett stilla rum.",
+ "Hela biblioteket kan ligga under dig, och ändå lär du dig mest av att sitta stilla. Klosterkatten antecknar ingenting och vet allt. Ta god tid, så fastnar det."],
+["Study in peace and quiet. The Monastery Cat lies on an ancient book while someone else struggles with the letters.",
+ "The Monastery Cat keeps company with a monk and a mouse. Both matter, and only one is a task. Depth takes time and a quiet room.",
+ "The whole library may lie beneath you, yet you learn most by sitting still. The Monastery Cat takes no notes and knows everything. Take your time, and it will sink in."]);
+/* ===== Vägledare 17-32: Förfader (6-10) + Djurande (11) ===== */
+B("Freyjas Kattspann","Freyja's Cat Team","Gudinnans följeslagare","The goddess's companions",1,"g w o 1|stars rays clouds",
+["Kraft kommer i par. Freyjas Kattspann drar vagnen över himlen och stannar när det passar dem, inte gudinnan.",
+ "Enligt de gamla sagorna drogs Freyjas vagn av katter. Det visar att katter alltid haft jobbet att styra, utan att någonsin bli tillfrågade.",
+ "Du är kanske inte den som styr vagnen, men du är med på resan. Freyjas Kattspann lyfter blicken, drar sin egen väg och tar med dem som vågar sitta kvar. Följ med om du vill."],
+["Strength comes in pairs. Freyja's Cat Team pulls the chariot across the sky and stops when it suits them, not the goddess.",
+ "According to the old sagas, Freyja's chariot was drawn by cats. It shows that cats have always held the steering job, without ever being asked.",
+ "You may not be the one steering the chariot, but you're on the journey. Freyja's Cat Team lifts its gaze, pulls its own way and takes along those who dare stay seated. Come along if you wish."]);
+
+B("Urkatten","The First Cat","Urmodern","The primordial mother",1,"o w s 1|aura stars rays",
+["Allt började med en katt, åtminstone enligt katterna. Urkatten sträcker sig och skapar ljus och en solfläck.",
+ "Urkatten fanns här före hyllan, före soffan och före dig. Du är en del av något mycket äldre än dina bekymmer, och mycket mjukare.",
+ "Rötterna går djupare än du kan se. Urkatten sitter på botten av allt och tvättar sig, helt oberörd. Låt det ge dig ro: du står på något som redan bär."],
+["It all began with a cat, at least according to cats. The First Cat stretches and creates light and a patch of sun.",
+ "The First Cat was here before the shelf, before the sofa and before you. You are part of something far older than your worries, and far softer.",
+ "The roots go deeper than you can see. The First Cat sits at the bottom of everything washing itself, entirely unbothered. Let it give you calm: you stand on something that already holds."]);
+
+B("Släktkatten","The Family Cat","Släktträdet","The family tree",1,"g n s 0|hearts leaf halo",
+["Du tillhör en lång rad. Släktkatten har ärvt mormors fönsterplats och moster Siris bunt.",
+ "Släktkatten bär med sig släktens alla drag: öronen från farfar, svansen från mormor och envisheten från alla. Du är också en blandning av dem som funnits.",
+ "Du behöver inte uppfinna dig själv från början. Släktkatten har fått sin tass, sitt lugn och sin vana att sova mitt i trappan av dem som kom före. Ta med det du vill ha vidare och lämna resten."],
+["You belong to a long line. The Family Cat has inherited grandma's window spot and Aunt Siri's head-bunt.",
+ "The Family Cat carries the whole family's traits: the ears from grandpa, the tail from grandma and the stubbornness from everyone. You are also a blend of those who came before.",
+ "You needn't invent yourself from scratch. The Family Cat got its paw, its calm and its habit of sleeping in the middle of the stairs from those before it. Carry on what you want, and leave the rest."]);
+
+B("Bibliotekskatten","The Library Cat","Boksamlingens väktare","The guardian of the collection",1,"k n s 1|specs books arch",
+["Kunskap finns där du minst väntar dig den. Bibliotekskatten sover på nedersta hyllan, precis intill det du söker.",
+ "Bibliotekskatten har läst sig mätt på tystnad. Svaret finns i det du redan har omkring dig, om du slår dig ner och bläddrar.",
+ "Det du behöver veta står i en bok du redan äger, och Bibliotekskatten ligger på den. Läs långsamt, en bok i taget, och låt gärna något trilla ner på golvet."],
+["Knowledge lies where you least expect it. The Library Cat sleeps on the bottom shelf, right next to what you seek.",
+ "The Library Cat has read itself full on silence. You find the answer in what you already have around you, if you sit down and browse.",
+ "What you need to know is in a book you already own, and the Library Cat is lying on it. Read slowly, one book at a time, and let something tumble to the floor."]);
+
+B("Vindskatten","The Attic Cat","Det glömda arvet","The forgotten inheritance",1,"g w f 1|web moon lantern",
+["Något gammalt väntar på dig. Vindskatten sitter bland dammiga lådor och vaktar sådant som ingen längre minns.",
+ "Vindskatten bor mellan julgransprydnader och gamla brev. Det du lämnat bakom dig kan innehålla något du har användning för i dag.",
+ "Dammet ligger tjockt, men Vindskatten trivs. Öppna lådan du undvikit, lyft ut det som fortfarande är fint och låt resten ligga. Du kan släppa in lite ljus på vinden."],
+["Something old awaits you. The Attic Cat sits among dusty boxes and guards things no one remembers any more.",
+ "The Attic Cat lives between Christmas decorations and old letters. What you've left behind may contain something useful today.",
+ "The dust is thick, but the Attic Cat thrives. Open the box you've avoided, lift out what is still fine and let the rest lie. You can let a little light into the attic."]);
+
+B("Fågelskådaren","The Bird Watcher","Falkens ande","The spirit of the falcon",2,"o u o 0|bird clouds",
+["Fokus. Fågelskådaren sitter helt stilla vid fönstret och följer en liten blåmes med hela själen.",
+ "Fågelskådaren vet att den bästa jakten ibland är att bara titta. Skärp blicken och lägg märke till det som rör sig i utkanten av din syn.",
+ "Du kan vara uppmärksam utan att kasta dig fram. Fågelskådaren kvittrar tyst, ser, noterar och lär sig. Observation är en superkraft, så länge du minns att ibland sitta kvar."],
+["Focus. The Bird Watcher sits perfectly still by the window and follows a little tit with its whole soul.",
+ "The Bird Watcher knows the best hunt is sometimes just looking. Sharpen your gaze and notice what moves at the edge of your vision.",
+ "You can be attentive without pouncing. The Bird Watcher chirps quietly, sees, notes and learns. Observation is a superpower, as long as you remember to sit still sometimes."]);
+
+B("Ugglekatten","The Owl Cat","Visdomsugglan","The wise owl",2,"g w f 1|moon stars gem",
+["Ställ en klok fråga. Ugglekatten stirrar på dig med stora runda ögon och ser visare ut än den är.",
+ "Ugglekatten tror att den vet allt, och har rätt om skafferiet. Visdom är att veta vad man kan, och vad man bara tror att man kan.",
+ "Att vara vaken vid midnatt kan vara ett tecken på visdom, eller på kaffe. Ugglekatten sitter bredvid dig och blinkar långsamt. Fråga dig vad du behöver mest, och lyssna sedan."],
+["Ask a wise question. The Owl Cat stares at you with big round eyes and looks wiser than it is.",
+ "The Owl Cat believes it knows everything, and is right about the pantry. Wisdom is knowing what you know, and what you only think you know.",
+ "Being awake at midnight can be a sign of wisdom, or of coffee. The Owl Cat sits beside you and blinks slowly. Ask yourself what you need most, then listen."]);
+
+B("Rävkatten","The Fox Cat","Rävens list","The cunning of the fox",2,"o w s 1|leaf hill",
+["Var smart, inte hård. Rävkatten tar den genväg som ingen tänkt på och ser nöjd ut i skuggan.",
+ "Rävkatten smyger, väntar och väljer sitt ögonblick. List är att veta vilken väg som kostar minst, utan att göra någon illa.",
+ "Det finns en lösning du inte provat, och Rävkatten har redan sett den. Tänk lite snett, ta en annan stig och njut av att komma fram före alla andra, med resta svans."],
+["Be clever, not hard. The Fox Cat takes the shortcut nobody thought of and looks pleased in the shade.",
+ "The Fox Cat sneaks, waits and chooses its moment. Cunning is knowing which path costs the least, without hurting anyone.",
+ "There's a solution you haven't tried, and the Fox Cat has already seen it. Think a little sideways, take another path, and enjoy arriving before everyone else, tail high."]);
+
+B("Björnkatten","The Bear Cat","Vintersömnens ande","The spirit of hibernation",2,"k s s 0|snow moon blanket",
+["Gå i ide en stund. Björnkatten rullar ihop sig till ett stort, tungt nystan och bestämmer att vintern är en årstid för sömn.",
+ "Björnkatten vet att alla behöver en lång vila ibland. Att dra sig undan är ingen svaghet, det är en säsong.",
+ "Du får ta en lugn period utan att förklara dig. Björnkatten sover tolv timmar, äter två gånger och blir ändå beundrad. Vintern går över, och du kommer ut starkare och lite fluffigare."],
+["Hibernate for a while. The Bear Cat rolls itself into a big, heavy ball and decides that winter is a season for sleep.",
+ "The Bear Cat knows everyone needs a long rest sometimes. Withdrawing isn't weakness, it's a season.",
+ "You may take a quiet period without explaining yourself. The Bear Cat sleeps twelve hours, eats twice and is admired anyway. Winter passes, and you emerge stronger and slightly fluffier."]);
+
+B("Inre Tigern","The Inner Tiger","Den stora kattens ande","The spirit of the big cat",2,"o w o 1|rays hill",
+["Du är starkare än du ser ut. Inre Tigern bor i varje soffkatt och tittar fram när något rör sig i gräset.",
+ "Inre Tigern har ett stort, tyst självförtroende. Gå in i rummet som om du ägde det, men sänk rösten och ta det långsamt.",
+ "Under filten sover en tiger. Du behöver den inte varje dag, men det är bra att veta att den finns, och att den vet exakt var burken står. Använd modet när det behövs och sov sedan gott."],
+["You are stronger than you look. The Inner Tiger lives in every house cat, and peeks out when something moves in the grass.",
+ "The Inner Tiger has a large, quiet confidence. Enter the room as though you owned it, but lower your voice and take it slowly.",
+ "Beneath the blanket sleeps a tiger. You don't need it every day, but it's good to know it exists, and that it knows exactly where the can is kept. Use the courage when needed, then sleep well."]);
+
+B("Hårfällaren","The Shedder","Ormens ömsning","The snake's shedding",2,"g n s 0|wind prints",
+["Något gammalt får lämna dig, och det syns överallt. Hårfällaren lämnar spår i soffan, på byxorna och i sinnet.",
+ "Hårfällaren fäller och fäller och är ändå lika fin. Att släppa det som tjänat ut ger plats åt det nya, även om det tar tid att sopa upp.",
+ "Du byter skinn i din egen takt. Hårfällaren lämnar tussar som små minnen av tidigare versioner. Du får bli en ny säsong av dig själv, och du kan börja med att dammsuga."],
+["Something old is leaving you, and it shows everywhere. The Shedder leaves traces on the sofa, on your trousers and in your mind.",
+ "The Shedder sheds and sheds, and is just as lovely. Letting go of what has served its time makes room for the new, even if it takes time to sweep up.",
+ "You shed in your own time. The Shedder leaves tufts like small memories of earlier versions. You may become a new season of yourself, and you can start by vacuuming."]);
+
+B("Kråkkatten","The Crow Cat","Budbärarkråkan","The messenger crow",2,"k w f 0|moon bird",
+["Ett litet tecken är på väg. Kråkkatten sitter på staketet bredvid en kråka, och de är överens om en sak: du lyssnar för lite.",
+ "Kråkkatten och kråkan utbyter blickar i tystnad. Tecken kommer ofta i vardagliga former, om du bara lägger märke till dem.",
+ "Dagens budskap är litet och svart. Kråkkatten blinkar och tittar åt ett annat håll, vilket betyder: du förstod redan. Gå på det du känner, och be inte kråkan om bekräftelse."],
+["A small sign is on its way. The Crow Cat sits on the fence beside a crow, and they agree on one thing: you listen too little.",
+ "The Crow Cat and the crow exchange glances in silence. Signs often come in everyday forms, if you just notice them.",
+ "Today's message is small and black. The Crow Cat blinks and looks the other way, which means: you already understood. Go with what you feel, and don't ask the crow for confirmation."]);
+
+B("Hundvännen","The Dog Friend","Trofasta följeslagaren","The faithful companion",2,"c n s 0|prints hearts",
+["Oväntade vänskaper uppstår. Hundvännen sover hopkrupen med en stor hund och påstår att det var ett misstag.",
+ "Hundvännen och hunden har olika språk, olika tempo och samma filt. Vänskap kräver inte likhet, bara en gemensam varm plats.",
+ "Någon helt annorlunda än du kan bli din närmaste. Hundvännen släpper sina fördomar, men inte sin värdighet. Det går att vara sig själv och ändå dela kudde."],
+["Unexpected friendships arise. The Dog Friend sleeps curled up with a big dog and claims it was a mistake.",
+ "The Dog Friend and the dog have different languages, different tempos and the same blanket. Friendship doesn't require similarity, only a shared warm spot.",
+ "Someone entirely unlike you may become your closest. The Dog Friend lets go of its prejudices, but not its dignity. You can be yourself and still share a pillow."]);
+
+B("Musguiden","The Mouse Guide","Den lilla varelsen","The small creature",2,"g w o 0|mouse leaf",
+["Små saker spelar roll. Musguiden är en liten mus som sitter på katten, för i dag är det den som bestämmer.",
+ "Musguiden lär ut att det lilla ofta bär det stora. En enda vänlig gest kan vända en hel dag, även i musstorlek.",
+ "Du underskattar kanske vad du kan göra i liten skala. Musguiden tassar tyst genom huset och märker allt. Börja smått och låt det växa i din egen takt."],
+["Small things matter. The Mouse Guide is a little mouse sitting on the cat, because today it's the one in charge.",
+ "The Mouse Guide teaches that the small often carries the great. A single kind gesture can turn a whole day, even in mouse size.",
+ "You may underestimate what you can do on a small scale. The Mouse Guide pads quietly through the house and notices everything. Begin small, and let it grow at your own pace."]);
+
+B("Fiskekatten","The Fishing Cat","Vattnets ande","The spirit of the water",2,"o w o 0|waves fish",
+["Doppa en tass och se vad som händer. Fiskekatten sitter vid akvariet och är djupt intresserad av varje bubbla.",
+ "Fiskekatten väntar vid vattenbrynet utan att röra sig. Tålamod och en liten rörelse i rätt ögonblick räcker långt.",
+ "Du behöver inte kasta dig i djupet. Fiskekatten doppar bara en tass, drar tillbaka den och torkar den noga. Känn dig fram i din egen takt och tvätta av dig i lugn och ro."],
+["Dip a paw and see what happens. The Fishing Cat sits by the aquarium and is deeply interested in every bubble.",
+ "The Fishing Cat waits at the water's edge without moving. Patience and one small movement at the right moment go a long way.",
+ "You don't have to dive into the deep. The Fishing Cat only dips one paw, pulls it back and dries it carefully. Test things at your own pace and wash off in peace."]);
+
+B("Fjärilskatten","The Butterfly Cat","Förvandlingens ande","The spirit of transformation",2,"w h o 0|butterfly leaf hill",
+["En förändring är på gång, och den är fin. Fjärilskatten följer en fjäril genom trädgården och är glad över att den inte går att fånga.",
+ "Fjärilskatten vet att det som förändras blir vackrare i rörelse. Du är på väg mot något nytt, och det är inte meningen att allt ska vara färdigt än.",
+ "Larv, puppa, fjäril: ingen frågar fjärilen om den hade en plan. Fjärilskatten sitter bredvid och applåderar tyst. Du behöver inte veta hur du ska se ut när du är färdig."],
+["A change is coming, and it's a lovely one. The Butterfly Cat follows a butterfly through the garden and is glad it can't be caught.",
+ "The Butterfly Cat knows that what changes becomes more beautiful in motion. You're on your way to something new, and it isn't meant to be finished yet.",
+ "Caterpillar, chrysalis, butterfly: nobody asks the butterfly whether it had a plan. The Butterfly Cat sits beside you and applauds quietly. You needn't know what you'll look like when you're done."]);
+/* ===== Vägledare 33-48: Elementguide (10) + Stjärnguide (1-6 av 11) ===== */
+B("Kaminvaktaren","The Hearth Keeper","Eldens ande","The spirit of fire",3,"o s s 0|flame halo",
+["Värm dig vid något som brinner. Kaminvaktaren ligger på lagom avstånd från elden och njuter av varenda knäpp.",
+ "Kaminvaktaren vet att eld ger värme på ett avstånd man lär sig hålla. Passion är bra, så länge du inte svider morrhåren.",
+ "Något i dig brinner och vill lysa. Kaminvaktaren ligger där det är varmt men inte hett och låter lågorna göra sitt. Nära nog för att värmas, långt nog för att stanna kvar."],
+["Warm yourself at something that burns. The Hearth Keeper lies at a fitting distance from the fire and enjoys every crackle.",
+ "The Hearth Keeper knows fire gives warmth at a distance you learn to keep. Passion is good, as long as you don't singe your whiskers.",
+ "Something in you burns and wants to shine. The Hearth Keeper lies where it's warm but not hot, and lets the flames do their thing. Close enough to be warmed, far enough to stay."]);
+
+B("Krukgrävaren","The Pot Digger","Jordens ande","The spirit of the earth",3,"o w o 0|leaf stone",
+["Slå rot. Krukgrävaren gräver i blomkrukan med stor koncentration, för jord är något man ska känna på.",
+ "Krukgrävaren tar sig an jorden med tassarna. Att jorda sig är att känna det som finns under dig, även om en del hamnar på mattan.",
+ "Du behöver mer mark under fötterna och mindre i tankarna. Krukgrävaren planterar sig själv i fönstret, jordig men nöjd. Ta tag i något konkret och låt det växa."],
+["Put down roots. The Pot Digger digs in the flowerpot with great concentration, for soil is something to touch.",
+ "The Pot Digger tackles the earth with its paws. Grounding is feeling what's beneath you, even if some ends up on the rug.",
+ "You need more ground under your feet and less in your thoughts. The Pot Digger plants itself in the window, earthy but content. Take hold of something concrete, and let it grow."]);
+
+B("Vindkatten","The Wind Cat","Luftens ande","The spirit of the air",3,"g w o 0|wind clouds",
+["Släpp in luft. Vindkatten sitter vid det öppna fönstret med fladdrande morrhår och läser dagens nyheter i doften.",
+ "Vindkatten nosar på vinden och vet var den varit. Ibland räcker det att byta perspektiv, öppna ett fönster och få nytt syre i tankarna.",
+ "Det är dags att vädra. Vindkatten lyfter nosen och blundar, och strax vet den något nytt. Öppna något, släpp in ett drag och låt det som stått stilla börja röra sig."],
+["Let in some air. The Wind Cat sits by the open window with fluttering whiskers and reads the day's news from the scent.",
+ "The Wind Cat sniffs the breeze and knows where it has been. Sometimes it's enough to change perspective, open a window and get fresh oxygen into your thoughts.",
+ "It's time to air things out. The Wind Cat lifts its nose and closes its eyes, and soon knows something new. Open something, let a draft in, and let what stood still begin to move."]);
+
+B("Kranguiden","The Tap Guide","Vattnets ande","The spirit of water",3,"w w o 0|drops waves",
+["Följ med flödet. Kranguiden dricker bara ur rinnande vatten, för stillastående är för enkelt.",
+ "Kranguiden sitter på diskbänken och väntar på att någon ska vrida på. Flöde uppstår när du släpper fram det som alltid vill rinna.",
+ "Det som rör sig håller sig friskt. Kranguiden vet att vatten som får flöda är bäst, och pekar noga på kranen med tassen. Låt tankarna rinna och släpp igenom det som kommer."],
+["Go with the flow. The Tap Guide only drinks from running water, because standing water is too easy.",
+ "The Tap Guide sits on the counter and waits for someone to turn it on. Flow arises when you let through what always wants to run.",
+ "What moves stays fresh. The Tap Guide knows water allowed to flow is best, and points carefully at the tap with a paw. Let your thoughts run, and let through what comes."]);
+
+B("Åskskyggan","The Storm Shy","Stormens ande","The spirit of the storm",3,"k w o 0|bolt rain",
+["Det mullrar, och det är okej att gömma sig en stund. Åskskyggan sitter under sängen och väntar tills det blåst över.",
+ "Åskskyggan vet att stormar går över. Att söka skydd är ingen feghet, det är klokskap inför något som är större än du.",
+ "Du får vänta ut stormen på ett bra ställe. Åskskyggan kikar fram när det blivit tyst och är ganska säker på att den hade rätt hela tiden. Kom ut när du är redo, inte tidigare."],
+["It rumbles, and it's fine to hide for a while. The Storm Shy sits under the bed and waits until it blows over.",
+ "The Storm Shy knows storms pass. Seeking shelter isn't cowardice, it's wisdom about what's bigger than you.",
+ "You may wait out the storm in a good place. The Storm Shy peeks out when it has gone quiet and is fairly sure it was right all along. Come out when you're ready, and not before."]);
+
+B("Regnlyssnaren","The Rain Listener","Regnets ande","The spirit of rain",3,"w s s 0|rain clouds",
+["Lyssna på regnet. Regnlyssnaren ligger vid fönstret och följer dropparna som om det vore ett långt samtal.",
+ "Regnlyssnaren vet att regn också är en sorts tystnad. En grå dag kan vara just den som får dig att sakta ner och höra dig själv.",
+ "Det regnar, och ingen väntar sig något av dig. Regnlyssnaren lyssnar på taket, drar filten närmare och tänker ingenting särskilt. Låt regnet vara ett skäl att stanna inne hos dig själv."],
+["Listen to the rain. The Rain Listener lies by the window and follows the drops as if it were a long conversation.",
+ "The Rain Listener knows rain is also a kind of quiet. A gray day may be exactly the one that slows you down and lets you hear yourself.",
+ "It's raining, and no one expects anything of you. The Rain Listener listens to the roof, pulls the blanket closer and thinks nothing in particular. Let the rain be a reason to stay inside yourself."]);
+
+B("Snötassen","The Snow Paw","Vinterns ande","The spirit of winter",3,"w n s 0|snow prints",
+["Första spåren i nysnön blir dina. Snötassen kliver försiktigt, skakar av sig och blir snabbt en katt som hellre vore inne.",
+ "Snötassen tar korta, försiktiga steg och skakar varje tass. Nya steg kan vara kalla. Ta dem ändå, och torka av dig efteråt.",
+ "Det vita ligger orört framför dig. Snötassen sätter ner en tass, ångrar sig och sätter ner nästa. Det är okej att pröva något nytt med eftertanke och en snabb reträtt till värmen."],
+["The first tracks in fresh snow will be yours. The Snow Paw steps carefully, shakes off and quickly becomes a cat who'd rather be indoors.",
+ "The Snow Paw takes short, careful steps and shakes every paw. New steps can be cold. Take them anyway, and dry off afterward.",
+ "The white lies untouched before you. The Snow Paw sets down a paw, regrets it, and sets down the next. It's okay to try something new with some forethought and a quick retreat to warmth."]);
+
+B("Dimkatten","The Fog Cat","Dimmans ande","The spirit of mist",3,"g s s 0|mist moon",
+["Allt är inte tydligt än, och det är i sin ordning. Dimkatten går fram genom vitt och tar ett steg i taget.",
+ "Dimkatten ser bara det som ligger närmast, och det räcker. När sikten är dålig är nästa tass nästan allt du behöver veta.",
+ "Du behöver inte se hela vägen. Dimkatten litar på morrhåren och på att marken finns där, och har nästan alltid rätt. Dimman lättar när du gått en bit."],
+["Not everything is clear yet, and that's in order. The Fog Cat walks forward through white and takes one step at a time.",
+ "The Fog Cat only sees what lies closest, and that's enough. When visibility is poor, the next paw is nearly all you need to know.",
+ "You don't need to see the whole road. The Fog Cat trusts its whiskers and that the ground is there, and is almost always right. The fog lifts once you've walked a bit."]);
+
+B("Stenkatten","The Stone Cat","Bergets ande","The spirit of the mountain",3,"g n f 0|stone aura",
+["Stå stadigt. Stenkatten sitter så stilla att fåglar landar på den och tror att den är en sten.",
+ "Stenkatten bryr sig inte om hur lång tid det tar. Stadga är att inte låta sig stressas av det som ropar högst, utan vänta tills det som spelar roll visar sig.",
+ "Du kan vara orubblig utan att vara hård. Stenkatten har solvärme i ryggen och månsken på nosen och ser ut som en staty med tankar. Stå där du står, ett tag till."],
+["Stand steady. The Stone Cat sits so still that birds land on it and take it for a rock.",
+ "The Stone Cat doesn't care how long it takes. Steadiness is not being hurried by what shouts loudest, but waiting until what matters shows itself.",
+ "You can be unshakable without being hard. The Stone Cat has sun warmth on its back and moonlight on its nose and looks like a statue with thoughts. Stand where you stand, a little longer."]);
+
+B("Gnistkatten","The Static Cat","Blixtens ande","The spirit of lightning",3,"k w o 1|bolt aura stars",
+["Det knastrar i luften. Gnistkatten får en gnista från din hand, ser förvånad ut och förlåter dig inom en minut.",
+ "Gnistkatten laddas av filten och laddar ur på dig. Energi vill alltid ut, och det är bättre att låta den göra det på ett mjukt ställe.",
+ "Du bär på mer laddning än du vet. Gnistkatten glimmar i mörkret och reser pälsen som ett litet åskmoln. Använd energin till något innan den hittar en egen väg ut."],
+["There's crackling in the air. The Static Cat gets a spark from your hand, looks surprised and forgives you within a minute.",
+ "The Static Cat charges on the blanket and discharges on you. Energy always wants out, and it's better to let it do so somewhere soft.",
+ "You carry more charge than you know. The Static Cat glimmers in the dark and raises its fur like a small thundercloud. Put the energy to use before it finds its own way out."]);
+
+B("Kattmyntans Muse","The Muse of Catnip","Inspirationens muse","The muse of inspiration",4,"w d o 0|leaf stars aura",
+["Ett lekfullt rus av idéer. Kattmyntans Muse rullar sig i örten och kommer tillbaka med tre förslag som alla är delvis geniala.",
+ "Kattmyntans Muse vet att kreativitet ibland kräver att man rullar runt på golvet. Släpp kontrollen i tio minuter och se vad som kommer.",
+ "Din inspiration kommer inte av ansträngning utan av lek. Kattmyntans Muse far genom rummet med glansiga ögon och landar på något briljant. Skriv ner det innan den somnar."],
+["A playful rush of ideas. The Muse of Catnip rolls in the herb and returns with three proposals, all partly brilliant.",
+ "The Muse of Catnip knows creativity sometimes requires rolling around on the floor. Let go of control for ten minutes and see what comes.",
+ "Your inspiration doesn't come from effort but from play. The Muse of Catnip dashes through the room with glossy eyes and lands on something brilliant. Write it down before it falls asleep."]);
+
+B("Stjärnskådaren","The Stargazer","Astronomen","The astronomer",4,"k w s 1|scope stars moon",
+["Titta uppåt. Stjärnskådaren sitter på balkongräcket och funderar på hur stort allt är, och om det finns mat där uppe.",
+ "Stjärnskådaren vet att natthimlen är större än dagens bekymmer. Att se långt ger det som är nära rätt storlek.",
+ "Ibland behöver du något stort att luta dig mot. Stjärnskådaren tittar upp och lugnas av att världen är större och äldre än den själv. Gör likadant, och andas ut."],
+["Look up. The Stargazer sits on the balcony railing wondering how vast everything is, and whether there's food up there.",
+ "The Stargazer knows the night sky is bigger than the day's worries. Seeing far gives the nearby its right size.",
+ "Sometimes you need something big to lean against. The Stargazer looks up and is calmed that the world is larger and older than it is. Do the same, and breathe out."]);
+
+B("Månkatten","The Moon Cat","Månens guide","The guide of the moon",4,"g w f 0|moon aura",
+["Följ månens takt. Månkatten växer och avtar, äter och fastar och förändras utan att skämmas.",
+ "Månkatten visar att allt kommer i faser. Du behöver inte vara full hela tiden. Ibland är du en tunn skära, och det är lika vackert.",
+ "Du går i cykler, och de behöver inte förklaras. Månkatten är rund när den är mätt och smal när den är hungrig. Följ din egen månad och räkna inte med att alltid vara full."],
+["Follow the moon's rhythm. The Moon Cat waxes and wanes, eats and fasts, and changes without shame.",
+ "The Moon Cat shows that everything comes in phases. You needn't be full all the time, sometimes you are a thin crescent, and that is just as beautiful.",
+ "You move in cycles, and they needn't be explained. The Moon Cat is round when fed and slim when hungry. Follow your own month, and don't expect to be full always."]);
+
+B("Kometkatten","The Comet Cat","Kometen","The comet",4,"o w o 1|wind stars",
+["Något snabbt far förbi, och det lyser. Kometkatten rusar genom natten med svansen som ett strålande streck.",
+ "Kometkatten kommer sällan, men gör avtryck. Tänk på vad du vill lämna efter dig i vardagen, och lämna det tydligt.",
+ "Det går undan, och det är i sin ordning. Kometkatten vet inte vart den ska, men den är på väg och lyser upp vägen. Gör något snabbt och strålande, och vila sedan i flera år."],
+["Something fast passes by, and it shines. The Comet Cat streaks through the night with its tail a glowing streak.",
+ "The Comet Cat comes rarely, but leaves a mark. Think about what you want to leave behind in everyday life, and leave it clearly.",
+ "Things are moving fast, and that's in order. The Comet Cat doesn't know where it's going, but it's on its way and lighting up the road. Do something quick and brilliant, then rest for years."]);
+
+B("Sju Kattungar","The Seven Kittens","Sjustjärnan","The Pleiades",4,"w h o 0|stars hearts clouds",
+["Gemenskap lyser starkare. Sju Kattungar ligger i en hög och räknar nästan aldrig rätt.",
+ "Sju Kattungar visar att ljuset från många små är större än från en stor. Du behöver inte vara den ensamma stjärnan, du får ligga i högen.",
+ "Någon sitter alltid på någon annan, och ingen verkar bry sig. Sju Kattungar är bekväma i varandras närhet. Sök din grupp, och räkna inte så noga hur många ni är."],
+["Community shines brighter. The Seven Kittens lie in a heap and almost never count right.",
+ "The Seven Kittens show that the light from many small ones exceeds that of one large. You needn't be the lone star, you may lie in the heap.",
+ "Someone is always sitting on someone else, and nobody seems to mind. The Seven Kittens are comfortable in each other's closeness. Seek your group, and don't count too carefully how many you are."]);
+
+B("Kattvagnen","The Cat's Wagon","Karlavagnen","The Big Dipper",4,"o n s 0|stars compass",
+["Följ de sju stjärnorna. Kattvagnen rullar över himlen och visar väg åt dem som vågar titta upp.",
+ "Kattvagnen är inte stor, men tydlig. Ibland räcker några fasta punkter för att hitta rätt, även i det mörkaste rum.",
+ "Din väg finns redan ritad i något större än du. Kattvagnen drar sakta runt natthimlen med en katt på varje sits. Lita på riktningen, även när du inte ser hela vägen."],
+["Follow the seven stars. The Cat's Wagon rolls across the sky and shows the way for those who dare look up.",
+ "The Cat's Wagon isn't big, but clear. Sometimes a few fixed points are enough to find your way, even in the darkest room.",
+ "Your path is already drawn in something bigger than you. The Cat's Wagon slowly circles the night sky with a cat on every seat. Trust the direction, even when you can't see the whole road."]);
+/* ===== Vägledare 49-64: Stjärnguide (7-11) + Mästare (11) ===== */
+B("Nordstjärnan","The North Star","Polstjärnan","The pole star",4,"w n s 0|stars rays compass",
+["En fast punkt att orientera sig efter. Nordstjärnan sitter på samma plats varje natt, och hittar du den hittar du hem.",
+ "Nordstjärnan rör sig inte medan allt annat snurrar. Vad är din fasta punkt? Det som finns kvar när allt annat rör sig runt dig.",
+ "När du är vilse, titta på det som aldrig flyttat sig. Nordstjärnan är densamma varje kväll, och blinkar långsamt när du hittar den. Välj dina värderingar som norr och håll kursen."],
+["A fixed point to navigate by. The North Star sits in the same place every night, and if you find it you find home.",
+ "The North Star doesn't move while everything else spins. What is your fixed point? What remains when everything else moves around you.",
+ "When you're lost, look at what has never moved. The North Star is the same every evening, and blinks slowly when you find it. Choose your values as north and hold the course."]);
+
+B("Stjärnfallet","The Shooting Star","Önskestjärnan","The wishing star",4,"c u o 0|stars rays",
+["Önska dig något. Stjärnfallet drar förbi precis när du tittar åt rätt håll, och lämnar ett ljus i svansen.",
+ "Stjärnfallet kommer snabbt och försvinner snabbt. Fånga ögonblicket och säg vad du längtar efter, högt eller i tankarna.",
+ "Önskningar behöver inte vara stora. Stjärnfallet lyssnar lika noga på tonfisk som på fred. Säg vad du vill ha och ta ett litet steg mot det i morgon."],
+["Make a wish. The Shooting Star passes just as you look the right way, and leaves a light in its tail.",
+ "The Shooting Star arrives fast and vanishes fast. Catch the moment and say what you long for, aloud or in thought.",
+ "Wishes needn't be big. The Shooting Star listens just as carefully to tuna as to peace. Say what you want, and take one small step toward it tomorrow."]);
+
+B("Mjölkvägen","The Milky Way","Vintergatan","The galaxy's band",4,"w s s 0|saucer stars moon",
+["En ström av små ljus över himlen. Mjölkvägen är stället där någon hällt ut fatet över natten.",
+ "Mjölkvägen är miljarder stjärnor som ser ut som ett enda stråk. Det du upplever som en enda sak består av tusen små delar.",
+ "Det går att lapa i ett stort sammanhang. Mjölkvägen sveper över dig i en bred båge och låter dig vara en ljuspunkt bland de andra. Det är tillräckligt."],
+["A stream of small lights across the sky. The Milky Way is where someone spilled the saucer across the night.",
+ "The Milky Way is billions of stars looking like a single streak. What you experience as one thing consists of a thousand small parts.",
+ "You can lap within a large context. The Milky Way sweeps over you in a broad arc and lets you be one dot of light among the others. That is enough."]);
+
+B("Horoskopkatten","The Horoscope Cat","Stjärntydaren","The astrologer",4,"o n s 1|stars specs scroll",
+["Stjärnorna har synpunkter. Horoskopkatten läser av dem, lägger sig ner och drar slutsatsen att i dag är en bra dag för en tupplur.",
+ "Horoskopkatten spår lite av varje: någon vill klappa dig, och något händer vid matdags. Läs tecken med humor och en stor nypa salt.",
+ "Ingen stjärna bestämmer över dig, men det är roligt att fundera. Horoskopkatten drar ett kort, tittar på det och somnar. Låt dagens tecken vara ett samtalsämne, inte en dom."],
+["The stars have opinions. The Horoscope Cat reads them, lies down and concludes that today is a good day for a nap.",
+ "The Horoscope Cat predicts a little of everything: someone will want to pet you, and something will happen at dinnertime. Read signs with humor, and a large pinch of salt.",
+ "No star decides over you, but it's fun to wonder. The Horoscope Cat draws a card, looks at it and falls asleep. Let today's sign be a conversation topic, not a verdict."]);
+
+B("Solkatten","The Sun Cat","Dagens stjärna","The star of the day",4,"o w o 0|rays hill stars",
+["Du är en egen stjärna, med egen tyngdkraft. Solkatten lyser i sitt hörn och drar hela rummet mot sin värme.",
+ "Solkatten förstår att det inte handlar om att lysa starkare än andra. Det räcker att vara en varm punkt som andra gärna kretsar kring.",
+ "Du får ta plats, och det är ingen slump att folk dras till dig. Solkatten ligger mitt på golvet och gör inget särskilt, men alla går runt den. Var din egen stjärna, mjukt."],
+["You are a star of your own, with your own gravity. The Sun Cat shines in its corner and draws the whole room toward its warmth.",
+ "The Sun Cat understands it isn't about outshining others. Being a warm point that others gladly orbit is enough.",
+ "You may take up space, and it's no accident people are drawn to you. The Sun Cat lies mid-floor doing nothing special, yet everyone walks around it. Be your own star, softly."]);
+
+B("Mästare Mjau","Master Meow","Zenmästaren","The zen master",5,"w n s 1|aura halo lotus",
+["Det enda du behöver göra är att vara här. Mästare Mjau sitter på en kudde och lär ut att ingenting är ett fullgott svar.",
+ "Mästare Mjau håller en lektion i tystnad, men avbryter den för mat. Lärdomen är densamma: gör det du gör, helt och fullt.",
+ "Du jagar visdom långt bort, men den sitter i hallen och blinkar. Mästare Mjau har förstått att allt är ett litet nu, och att nuet ibland slutar i middag. Var närvarande, och ät när det är dags."],
+["All you have to do is be here. Master Meow sits on a cushion and teaches that nothing is a perfectly good answer.",
+ "Master Meow gives a lesson in silence, but interrupts it for food. The lesson is the same: do what you do, wholly.",
+ "You chase wisdom far away, but it sits in the hall, blinking. Master Meow has understood that everything is one small now, and that now sometimes ends in dinner. Be present, and eat when it's time."]);
+
+B("Zenkatten","The Zen Cat","Trädgårdsmunken","The garden monk",5,"g h s 0|stone leaf",
+["Skapa ordning i det lilla. Zenkatten krattar sin sandträdgård med tassen och förstör den sedan med en perfekt hälsning.",
+ "Zenkatten vet att perfektion är kortvarig, och att det är hela poängen. Gör ditt bästa mönster och låt det sedan vara.",
+ "Allt som skapas får förstöras. Zenkatten river sitt eget mönster och krattar ett nytt, utan sorg. Du behöver inte hålla fast vid det du gjort. Skapa något nytt och låt det gamla bli sand."],
+["Create order in the small. The Zen Cat rakes its sand garden with a paw and then ruins it with a perfect greeting.",
+ "The Zen Cat knows perfection is brief, and that's the whole point. Make your best pattern, and then let it be.",
+ "Everything created may be undone. The Zen Cat tears down its own pattern and rakes a new one, without sorrow. You needn't cling to what you've made. Make something new, and let the old become sand."]);
+
+B("Tassmästaren","The Paw Master","Kampsportsmästaren","The martial arts master",5,"k w f 1|wind aura",
+["Balans är styrka. Tassmästaren landar på en smal kant med fem kilo fjäderlätta rörelser.",
+ "Tassmästaren lär ut att verklig styrka är mjuk. Du behöver inte slå hårdare, bara stå stadigare och veta när du ska hoppa.",
+ "Ett stort hopp avgörs i förberedelsen. Tassmästaren sätter sig, vickar, väntar och sedan: tyst, exakt, vackert. Öva på det lilla tills det blir lätt."],
+["Balance is strength. The Paw Master lands on a narrow ledge with five kilos of feather-light movement.",
+ "The Paw Master teaches that true strength is soft. You needn't hit harder, only stand steadier, and know when to leap.",
+ "A great leap is decided in the preparation. The Paw Master sits, wiggles, waits, and then: silent, precise, beautiful. Practice the small things until they become easy."]);
+
+B("Alkemisten","The Alchemist","Guldmakaren","The gold maker",5,"o w o 0|cauldron bubbles gem",
+["Förvandla det vanliga till något värdefullt. Alkemisten gör torrfoder till spinn och spinn till tillit.",
+ "Alkemisten har en hemlig formel: tid, värme och en lagom stor klapp. Det du gör varje dag förvandlar mer än du anar.",
+ "Guld är inte det enda som går att skapa. Alkemisten blandar tålamod, humor och en liten bit fisk, och ur grytan stiger en känsla av att allt ordnar sig. Rör om och vänta."],
+["Transform the ordinary into something valuable. The Alchemist turns kibble into purr, and purr into trust.",
+ "The Alchemist has a secret formula: time, warmth and a fittingly sized pat. What you do every day transforms more than you imagine.",
+ "Gold isn't the only thing that can be made. The Alchemist mixes patience, humor and a small piece of fish, and from the cauldron rises a feeling that everything will work out. Stir and wait."]);
+
+B("Trollkarlen","The Wizard","Magikern","The magician",5,"g w o 0|hat wand stars",
+["Du har mer makt än du tror. Trollkarlen får en tonfiskburk att dyka upp bara genom att stirra på skafferiet.",
+ "Trollkarlen vet att magi mest är uppmärksamhet. När du fokuserar på något tillräckligt länge börjar det röra sig mot dig.",
+ "Trollformeln är enkel: vilja, tålamod och morrhår. Trollkarlen viftar med svansen, tänker på ett mål och väntar på resultatet. Våga tro på det du gör, även när det ser ut som att du bara sitter och stirrar."],
+["You have more power than you think. The Wizard makes a can of tuna appear simply by staring at the pantry.",
+ "The Wizard knows magic is mostly attention. When you focus on something long enough, it starts moving toward you.",
+ "The spell is simple: will, patience and whiskers. The Wizard waves its tail, thinks of a goal and awaits the result. Dare to believe in what you do, even when it looks like you're just sitting and staring."]);
+
+B("Häxans Följeslagare","The Witch's Familiar","Husfamiljaren","The familiar",5,"k w s 0|moon cauldron stars",
+["Någon vet vad du tänker och är med på det. Häxans Följeslagare sitter på axeln och viskar förslag som ingen annan hör.",
+ "Häxans Följeslagare trivs i oväder och i dina knän. Det finns en mening med att ha någon som sitter nära och tittar åt samma håll som du.",
+ "Du har ett sällskap som du inte alltid ser. Häxans Följeslagare lutar sig mot din hals, spinner en trollformel och förklarar att du är exakt vad som behövdes i kväll. Tro på det."],
+["Someone knows what you're thinking and is on board. The Witch's Familiar sits on your shoulder and whispers suggestions no one else hears.",
+ "The Witch's Familiar thrives in bad weather and in your lap. There is meaning in having someone sit close and look in the same direction as you.",
+ "You have company you don't always see. The Witch's Familiar leans against your neck, purrs a spell and explains that you are exactly what was needed tonight. Believe it."]);
+
+B("Munken","The Monk","Kontemplatören","The contemplative",5,"c h s 0|arch candle",
+["Gör en sak i taget, och gör den ordentligt. Munken tvättar ena tassen i en hel minut utan att tänka på något annat.",
+ "Munken har ett strikt schema: sova, äta, tvätta, sova. Rutin är inget fängelse, det är ett rum där du kan hitta ro.",
+ "Du har ett kloster inom dig, ett stilla rum. Munken tänder ett ljus, sätter sig och gör ingenting högtidligt. Gå dit en stund varje dag, även om det bara är en soffkant."],
+["Do one thing at a time, and do it properly. The Monk washes one paw for a whole minute without thinking of anything else.",
+ "The Monk keeps a strict schedule: sleep, eat, wash, sleep. Routine isn't a prison, it's a room where you can find peace.",
+ "You have a monastery within you, a still room. The Monk lights a candle, sits and does nothing solemn. Go there for a while each day, even if it's just the edge of a sofa."]);
+
+B("Orakelkatten","The Oracle Cat","Sibyllan","The sibyl",5,"w d f 1|aura gem stars",
+["Svaret finns, men Orakelkatten uttrycker sig luddigt. Den ser djupt in i din själ och mjauar en gång.",
+ "Orakelkatten svarar på alla frågor med en blinkning. Det betyder ja, nej, kanske eller mat. Den enda tolkning som spelar roll är din egen.",
+ "Ett orakel är ett sätt att prata med sig själv. Orakelkatten ger dig utrymme att höra vad du redan vet. Tolka dess blinkning och gå sedan på det som känns sant."],
+["The answer exists, but the Oracle Cat expresses itself vaguely. It gazes deep into your soul and meows once.",
+ "The Oracle Cat answers every question with a blink. It means yes, no, maybe or food. The only interpretation that matters is your own.",
+ "An oracle is a way of talking to yourself. The Oracle Cat gives you room to hear what you already know. Interpret its blink, then go with what feels true."]);
+
+B("Trumkatten","The Drum Cat","Trumslagaren","The drummer",5,"o w o 1|drum stars",
+["Hitta din takt. Trumkatten spelar på kartongen klockan fem på morgonen, och rytmen säger: upp.",
+ "Trumkatten trummar med svansen mot soffan i jämn takt. Allt har en rytm, och när du hittar din blir arbetet lättare.",
+ "Någon trummar på dörren, och det är du själv. Trumkatten vet att ett enda ljud räcker långt om det kommer i takt. Hitta ditt tempo och håll det, även när andra spelar fortare."],
+["Find your beat. The Drum Cat plays on the cardboard box at five in the morning, and what the rhythm says is: get up.",
+ "The Drum Cat drums its tail against the sofa in even time. Everything has a rhythm, and when you find yours the work gets easier.",
+ "Someone is drumming on the door, and it's you. The Drum Cat knows one sound goes far when played in time. Find your tempo and hold it, even when others play faster."]);
+
+B("Gamla Visa","The Old Wise One","Den äldre","The elder",5,"g s s 1|aura scarf blanket",
+["Lyssna på den som levt länge. Gamla Visa har sett tjugo vintrar och vet exakt vilken stol som är bäst.",
+ "Gamla Visa gör få saker, men gör dem med fullkomlig säkerhet. Erfarenhet är att veta vad som kan vänta, och vad som inte kan det.",
+ "Du får ta hjälp av dem som varit där före dig. Gamla Visa sitter i sin gungstol och nickar. Spara det som känns sant, även om du inte förstår allt direkt."],
+["Listen to those who have lived long. The Old Wise One has seen twenty winters and knows exactly which chair is best.",
+ "The Old Wise One does few things, but does them with perfect certainty. Experience is knowing what can wait, and what can't.",
+ "Take help from those who've been there before you. The Old Wise One sits in its rocking chair and nods. Keep what feels true, even if you don't understand it all at once."]);
+
+B("Kattdrottningen","The Cat Queen","Härskarinnan","The sovereign",5,"w n f 0|crown cloak stars",
+["Du styr över ditt eget rum. Kattdrottningen sitter på sin tron, en gammal fåtölj, och förväntar sig respekt och en god kvällsmåltid.",
+ "Kattdrottningen håller audiens i hallen och är nådig mot dem som kommer med en bunt. Auktoritet är att känna sitt värde utan att höja rösten.",
+ "Du får ta plats på din egen tron, hur liten den än är. Kattdrottningen kräver inget orimligt: mat, mjukhet och lugn. Kronan sitter bäst när du själv tror på den."],
+["You rule over your own room. The Cat Queen sits on her throne, an old armchair, and expects respect and a good evening meal.",
+ "The Cat Queen holds audience in the hall and is gracious to those who arrive with head-bunts. Authority is knowing your worth without raising your voice.",
+ "You may take your place on your own throne, however small. The Cat Queen demands nothing unreasonable: food, softness and calm. The crown sits best when you yourself believe in it."]);
+/* ===== Änglakatten: i18n.js (gränssnittstexter) ===== */
+const T={
+ sv:{ttl:'Änglakatten',sub:'Ställ en fråga i tankarna. Änglarna och vägledarna svarar när de hinner.',
+  count:'Antal kort',spread:'Positioner',sp:['Förr · Nu · Sen','Skydd · Lärdom · Gåva'],
+  deck:'Kortlek',dA:'Skyddsänglar',dB:'Vägledare',dAB:'Båda',cnt:n=>n+' kort i leken',
+  draw:'Dra kort',daily:'Dagens kort',think:'Tänk på din fråga',cancel:'Avbryt',again:'Dra nya kort',share:'Skapa bild',
+  pos:[['Förr','Nu','Sen'],['Skydd','Lärdom','Gåva']],
+  rt:['Snabbtolkning','Djupare tolkning','Hela sanningen (enligt katten)'],next:['Visa förklaring','Mer förklaring','Ännu mer sanning'],
+  shT:'Din dragning',shNote:'Håll ned eller högerklicka på bilden för att spara den.',copy:'Kopiera bild',copied:'Bilden är kopierad.',nocopy:'Det gick inte att kopiera. Spara bilden istället.',close:'Stäng',
+  l1:'Tänk på din fråga. Nedräkningen börjar.',l2:'Dina kort: ',l3:'Runda ',dl:'Dagens kort',loc:'sv-SE',aria:'Tolkning',lang:'Språk'},
+ en:{ttl:'Angel Cat',sub:'Ask a question in your mind. The angels and guides will answer when they get around to it.',
+  count:'Cards',spread:'Positions',sp:['Past · Present · Future','Protection · Lesson · Gift'],
+  deck:'Deck',dA:'Guardian angels',dB:'Spirit guides',dAB:'Both',cnt:n=>n+' cards in the deck',
+  draw:'Draw cards',daily:'Card of the day',think:'Think of your question',cancel:'Cancel',again:'Draw new cards',share:'Make image',
+  pos:[['Past','Present','Future'],['Protection','Lesson','Gift']],
+  rt:['Quick reading','Deeper reading','The whole truth (according to the cat)'],next:['Show explanation','More explanation','Even more truth'],
+  shT:'Your reading',shNote:'Press and hold or right-click the image to save it.',copy:'Copy image',copied:'Image copied.',nocopy:'Could not copy. Save the image instead.',close:'Close',
+  l1:'Think of your question. The countdown begins.',l2:'Your cards: ',l3:'Round ',dl:'Card of the day',loc:'en-GB',aria:'Reading',lang:'Language'}
+};
+/* ===== Änglakatten: app.js ===== */
+(()=>{
+const $=s=>document.querySelector(s);
+const hand=$('#hand'),ritual=$('#ritual'),modes=$('#modes'),actions=$('#actions'),reading=$('#reading'),live=$('#live'),countEl=$('#count'),thinkEl=$('#think'),shade=$('#shade');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ALL=DK.a.concat(DK.b);
+const poolOf=k=>k==='a'?DK.a:k==='b'?DK.b:ALL;
+let lang='sv';
+try{lang=localStorage.getItem('anglakatten-lang')||(/^sv/i.test(navigator.language)?'sv':'en')}catch(e){lang=/^sv/i.test(navigator.language)?'sv':'en'}
+if(lang!=='sv'&&lang!=='en')lang='sv';
+const st={n:1,pos:0,deck:'ab',drawn:[],round:0,timer:0,phase:'setup',daily:false,img:null};
+const tx=()=>T[lang];
+const cat=c=>CATS[c.d][c.c];
+const tone=c=>H[cat(c).h];
+const posName=i=>tx().pos[st.pos][st.n===3?i:1];
+const star=(x,y)=>`<path class="st" transform="translate(${x} ${y}) scale(.9)" d="M0-9Q2-2 9 0Q2 2 0 9Q-2 2-9 0Q-2-2 0-9Z"/>`;
+const BACK=`<svg viewBox="0 0 100 140" aria-hidden="true"><rect class="ln" x="4" y="4" width="92" height="132" rx="8"/><rect class="ln" x="9" y="9" width="82" height="122" rx="5"/>`+
+  `<ellipse class="ln" cx="50" cy="35" rx="15" ry="4.5"/>`+
+  `<g class="fl"><ellipse cx="50" cy="82" rx="17" ry="14"/><ellipse cx="29" cy="64" rx="6.5" ry="8" transform="rotate(-20 29 64)"/><ellipse cx="41" cy="52" rx="7" ry="9" transform="rotate(-6 41 52)"/><ellipse cx="59" cy="52" rx="7" ry="9" transform="rotate(6 59 52)"/><ellipse cx="71" cy="64" rx="6.5" ry="8" transform="rotate(20 71 64)"/></g>`+
+  star(24,26)+star(76,26)+star(24,118)+star(76,118)+`<text class="bs" x="50" y="112">ÄNGLAKATTEN</text></svg>`;
+
+function applyLang(){
+  const t=tx();
+  document.documentElement.lang=lang;
+  document.title=t.ttl;
+  $('#sub').textContent=t.sub;$('#ttl').textContent=t.ttl;
+  $('#lN').textContent=t.count;$('#lP').textContent=t.spread;$('#lD').textContent=t.deck;
+  $('#bP0').textContent=t.sp[0];$('#bP1').textContent=t.sp[1];
+  $('#bDa').textContent=t.dA;$('#bDb').textContent=t.dB;$('#bDab').textContent=t.dAB;
+  $('#deckCnt').textContent=t.cnt(poolOf(st.deck).length);
+  $('#reading').setAttribute('aria-label',t.aria);
+  $('#lang').setAttribute('aria-label',T.sv.lang+' / '+T.en.lang);
+  thinkEl.textContent=t.think;
+  document.querySelectorAll('#lang .segb').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.l===lang)));
+  hand.querySelectorAll('.pos').forEach((p,i)=>p.textContent=posName(i));
+  $('#shT').textContent=t.shT;$('#shNote').textContent=t.shNote;$('#shCopy').textContent=t.copy;$('#shClose').textContent=t.close;
+  if(st.drawn.length&&(st.phase==='done'||st.phase==='reveal'))st.drawn.forEach((d,i)=>fillFront(i));
+  renderReading(false);
+  renderActions();
+}
+
+function renderHand(){
+  hand.dataset.n=st.n;
+  hand.innerHTML=Array.from({length:st.n},(_,i)=>`<div class="slot"><span class="pos">${posName(i)}</span><div class="flip" id="f${i}"><div class="persp"><div class="inner"><div class="side front"></div><div class="side back">${BACK}</div></div></div></div></div>`).join('');
+}
+const nameCls=n=>{const L=Math.max(...n.split(/\s+/).map(w=>w.length));return L>=14?' n2':L>=12?' n1':''};
+function fillFront(i){
+  const c=st.drawn[i].c,t=tone(c),f=document.getElementById('f'+i);
+  if(!f)return;
+  const front=f.querySelector('.front');
+  front.style.setProperty('--art',t[0]);front.style.setProperty('--tint',t[1]);
+  front.innerHTML=`<div class="trow"><span class="num">${c.no}</span><span class="orig">${cat(c)[lang]}</span></div><div class="art"><svg viewBox="0 0 120 120" role="img" aria-label="${c.n[lang]}">${art(c.sp)}</svg></div><div class="name${nameCls(c.n[lang])}">${c.n[lang]}</div>`;
+}
+
+function renderActions(){
+  const t=tx(),p=st.phase;
+  let h='';
+  if(p==='setup')h=`<button class="draw" data-act="start" type="button">${t.draw}</button><button class="ghost" data-act="daily" type="button">${t.daily}</button>`;
+  if(p==='ritual')h=`<button class="ghost" data-act="cancel" type="button">${t.cancel}</button>`;
+  if(p==='done'){
+    if(st.round<3)h+=`<button class="draw" data-act="more" type="button">${t.next[st.round]}</button>`;
+    h+=`<button class="ghost" data-act="share" type="button">${t.share}</button>`;
+    h+=`<button class="${st.round<3?'ghost':'draw'}" data-act="again" type="button">${t.again}</button>`;
+  }
+  const keep=document.activeElement&&actions.contains(document.activeElement)?document.activeElement.dataset.act:null;
+  actions.innerHTML=h;
+  if(keep){const b=actions.querySelector(`[data-act="${keep}"]`);if(b)b.focus({preventScroll:true})}
+}
+function setPhase(p,focus){
+  st.phase=p;
+  document.body.dataset.phase=p;
+  modes.hidden=p!=='setup';
+  ritual.hidden=p!=='ritual';
+  hand.classList.toggle('shaking',p==='ritual');
+  renderActions();
+  if(focus){const b=actions.querySelector('button');if(b)b.focus({preventScroll:true})}
+}
+function tick(){countEl.classList.remove('tick');void countEl.offsetWidth;countEl.classList.add('tick')}
+function seeded(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+function start(){
+  const idx=poolOf(st.deck).slice();
+  for(let i=idx.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}
+  st.drawn=idx.slice(0,st.n).map(c=>({c}));
+  st.round=0;st.daily=false;reading.innerHTML='';
+  setPhase('ritual',true);
+  let n=5;countEl.textContent=n;tick();
+  live.textContent=tx().l1;
+  clearInterval(st.timer);
+  st.timer=setInterval(()=>{
+    n--;
+    if(n<=0){clearInterval(st.timer);reveal();return}
+    countEl.textContent=n;tick();
+  },1000);
+}
+function daily(){
+  const d=new Date(),r=seeded(d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate());
+  const c=ALL[Math.floor(r()*ALL.length)];
+  st.n=1;st.drawn=[{c}];st.round=0;st.daily=true;reading.innerHTML='';
+  document.querySelectorAll('#segN .segb').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.n==='1')));
+  $('#rowP').hidden=true;
+  renderHand();reveal();
+}
+function reveal(){
+  setPhase('reveal');
+  st.drawn.forEach((d,i)=>{
+    fillFront(i);
+    const f=document.getElementById('f'+i);
+    setTimeout(()=>f.classList.add('up'),reduce?0:i*450);
+  });
+  setTimeout(()=>{
+    setPhase('done',true);
+    live.textContent=(st.daily?tx().dl+': ':tx().l2)+st.drawn.map(d=>d.c.n[lang]).join(', ')+'.';
+  },reduce?0:(st.n-1)*450+900);
+}
+
+function setHTML(r,anim){
+  const t=tx();
+  const set=document.createElement('section');
+  set.className='rset';
+  set.dataset.r=r;
+  set.innerHTML=`<h2 class="rtitle" tabindex="-1"><span class="rn">${r}</span>${t.rt[r-1]}</h2>`+
+    st.drawn.map((d,i)=>`<article class="round" style="--art:${tone(d.c)[0]};${anim&&!reduce?`animation-delay:${i*120}ms`:'animation:none'}"><h3><i></i>${d.c.n[lang]}${st.n===3?`<small>${posName(i)}</small>`:''}</h3><p class="meta">${cat(d.c)[lang]} · ${d.c.o[lang]}</p><p>${d.c.t[lang][r-1]}</p></article>`).join('');
+  return set;
+}
+function renderReading(anim){
+  reading.innerHTML='';
+  for(let r=1;r<=st.round;r++)reading.appendChild(setHTML(r,anim));
+}
+function more(){
+  const r=++st.round;
+  const set=setHTML(r,true);
+  reading.appendChild(set);
+  renderActions();
+  set.querySelector('h2').focus({preventScroll:true});
+  set.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'});
+  live.textContent=tx().l3+r+': '+tx().rt[r-1];
+}
+function cancel(){clearInterval(st.timer);renderHand();setPhase('setup',true)}
+function again(){st.daily=false;st.round=0;st.drawn=[];reading.innerHTML='';renderHand();setPhase('setup',true);window.scrollTo({top:0,behavior:reduce?'auto':'smooth'})}
+
+/* Delningsbild */
+const mix=(h,k)=>{const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),b=[0x1F,0x16,0x30];return'#'+a.map((v,i)=>Math.round(v*(1-k)+b[i]*k).toString(16).padStart(2,'0')).join('')};
+function artSVG(c){
+  const t=tone(c),ink='#231A37';
+  const css=`svg{--paper:#FBF7EC;--gold:#E9B64A;--leaf:#3C8A5E;--wood:#8A5A3A;stroke:${ink};stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}`+
+   `.a{fill:${t[0]}}.b{fill:${mix(t[0],.38)}}.k{fill:${ink}}.p{fill:#FBF7EC}.g{fill:#E9B64A}.t{fill:#C5CDD8}.n{fill:#2B3566}.f{fill:#3C8A5E}.i{fill:#D6E8F4}.w{fill:#8A5A3A}.rd{fill:#D6453D}.pk{fill:#E98FA4}.fu{fill:var(--fur)}.fv{fill:var(--fur2)}.z{fill:none}.sg{fill:none;stroke:#E9B64A}.x{stroke:none}`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="600" height="600"><style>${css}</style>${art(c.sp)}</svg>`;
+}
+const loadImg=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>res(null);i.src=src});
+function wrap(ctx,text,w){const out=[];let line='';for(const word of text.split(' ')){const test=line?line+' '+word:word;if(ctx.measureText(test).width>w&&line){out.push(line);line=word}else line=test}if(line)out.push(line);return out}
+const rr=(ctx,x,y,w,h,r)=>{ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,w,h,r):ctx.rect(x,y,w,h)};
+async function makeImage(){
+  const t=tx(),n=st.drawn.length,W=1080,pad=60,gap=30;
+  try{await document.fonts.load("40px 'Lilita One'");await document.fonts.load("500 26px Figtree")}catch(e){}
+  const D="'Lilita One','Trebuchet MS',sans-serif",U="Figtree,system-ui,sans-serif";
+  const cw=n===1?440:Math.floor((W-2*pad-2*gap)/3),ch=Math.round(cw*1.4);
+  const imgs=await Promise.all(st.drawn.map(d=>loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(artSVG(d.c)))));
+  const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+  const r=st.round||1,tw=W-2*pad;
+  ctx.font=`500 28px ${U}`;
+  const blocks=st.drawn.map(d=>wrap(ctx,d.c.t[lang][r-1],tw));
+  const textH=blocks.reduce((s,b)=>s+60+b.length*40+24,0);
+  const top=150,H2=top+ch+110+textH+70;
+  cv.width=W;cv.height=H2;
+  ctx.fillStyle='#2B1F55';ctx.fillRect(0,0,W,H2);
+  ctx.fillStyle='#E9B64A';ctx.font=`400 64px ${D}`;ctx.textBaseline='alphabetic';ctx.fillText(t.ttl,pad,100);
+  ctx.font=`500 26px ${U}`;ctx.fillStyle='#FBF7EC';ctx.textAlign='right';
+  ctx.fillText(new Date().toLocaleDateString(t.loc,{day:'numeric',month:'long',year:'numeric'}),W-pad,96);ctx.textAlign='left';
+  const rowW=n*cw+(n-1)*gap,x0=Math.round((W-rowW)/2);
+  st.drawn.forEach((d,i)=>{
+    const x=x0+i*(cw+gap),y=top,b=Math.max(4,cw*.012),p=cw*.045,tt=tone(d.c);
+    rr(ctx,x,y,cw,ch,cw*.07);ctx.fillStyle='#FBF7EC';ctx.fill();ctx.lineWidth=b;ctx.strokeStyle='#231A37';ctx.stroke();
+    const ax=x+p,ay=y+p,aw=cw-2*p,ah=ch-2*p-cw*.2;
+    rr(ctx,ax,ay,aw,ah,cw*.04);ctx.fillStyle=tt[1];ctx.fill();ctx.lineWidth=b*.8;ctx.stroke();
+    if(imgs[i]){const s=Math.min(aw,ah)-cw*.04;ctx.save();ctx.translate(ax+aw/2,ay+ah/2);ctx.drawImage(imgs[i],-s/2,-s/2,s,s);ctx.restore()}
+    ctx.fillStyle='#231A37';ctx.textAlign='center';ctx.font=`400 ${Math.round(cw*(n===1?.085:.1))}px ${D}`;
+    ctx.fillText(d.c.n[lang],x+cw/2,y+ch-cw*.065,cw-2*p);
+    ctx.fillStyle='#E9B64A';ctx.font=`700 22px ${U}`;
+    if(n===3)ctx.fillText(posName(i).toUpperCase(),x+cw/2,y+ch+36);
+    ctx.textAlign='left';
+  });
+  let y=top+ch+110;
+  st.drawn.forEach((d,i)=>{
+    ctx.fillStyle='#E9B64A';ctx.font=`400 36px ${D}`;ctx.fillText(d.c.n[lang],pad,y+20);
+    ctx.fillStyle='#FBF7EC';ctx.font=`500 28px ${U}`;
+    blocks[i].forEach((ln,k)=>ctx.fillText(ln,pad,y+66+k*40));
+    y+=60+blocks[i].length*40+24;
+  });
+  st.img=cv;
+  return cv.toDataURL('image/png');
+}
+async function share(){
+  const url=await makeImage();
+  $('#shImg').src=url;$('#shImg').alt=st.drawn.map(d=>d.c.n[lang]).join(', ');
+  $('#shNote').textContent=tx().shNote;
+  shade.hidden=false;$('#shClose').focus();
+}
+function closeShade(){shade.hidden=true;const b=actions.querySelector('[data-act="share"]');if(b)b.focus({preventScroll:true})}
+$('#shClose').addEventListener('click',closeShade);
+shade.addEventListener('click',e=>{if(e.target===shade)closeShade()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!shade.hidden)closeShade()});
+$('#shCopy').addEventListener('click',()=>{
+  const note=$('#shNote');
+  try{
+    st.img.toBlob(b=>{
+      navigator.clipboard.write([new ClipboardItem({'image/png':b})]).then(()=>{note.textContent=tx().copied},()=>{note.textContent=tx().nocopy});
+    });
+  }catch(e){note.textContent=tx().nocopy}
+});
+
+actions.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(b)({start,daily,more,cancel,again,share})[b.dataset.act]();
+});
+const pick=(sel,key,fn)=>$(sel).addEventListener('click',e=>{
+  const b=e.target.closest('['+key+']');if(!b)return;
+  fn(b.getAttribute(key));
+  $(sel).querySelectorAll('.segb').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+});
+pick('#segN','data-n',v=>{st.n=+v;$('#rowP').hidden=st.n!==3;renderHand()});
+pick('#segP','data-p',v=>{st.pos=+v;hand.querySelectorAll('.pos').forEach((p,i)=>p.textContent=posName(i))});
+pick('#segD','data-d',v=>{st.deck=v;$('#deckCnt').textContent=tx().cnt(poolOf(v).length)});
+$('#lang').addEventListener('click',e=>{
+  const b=e.target.closest('[data-l]');if(!b)return;
+  lang=b.dataset.l;
+  try{localStorage.setItem('anglakatten-lang',lang)}catch(x){}
+  applyLang();
+});
+
+renderHand();
+setPhase('setup');
+applyLang();
+})();
+
+</script>
+
+</body></html>
