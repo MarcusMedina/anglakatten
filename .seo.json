@@ -1,0 +1,20 @@
+{
+  "name": "Änglakatten",
+  "description": "Orakelkort med änglakatter och guider. Dra ett kort och läs vad det säger. Gratis i webbläsaren, på svenska och engelska.",
+  "tagline": "Orakelkort med änglakatter och guider",
+  "languages": [
+    "sv",
+    "en"
+  ],
+  "category": "EntertainmentApplication",
+  "emoji": "🐈",
+  "bg": "#EEE8F5",
+  "fg": "#241A3B",
+  "keywords": [
+    "orakelkort",
+    "änglakatter",
+    "oracle cards",
+    "angel cats"
+  ],
+  "url": "https://marcusmedina.github.io/anglakatten/"
+}
